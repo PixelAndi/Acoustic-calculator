@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sound in Air Calculator</title>
+<title>Wavelength (Sound in air) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the speed of sound, air density, characteristic impedance, wavelength and quarter wavelength for a given temperature and frequency.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
 </head>
 <body>
 <main>
-  <h1>Sound in air and wavelength</h1>
-  <p class="lead">This tool gives the properties of air and the wavelength of sound. It also gives the lowest frequency at which a layer of a given depth is a quarter wavelength.</p>
+  <h1>Wavelength <small>Sound in air</small></h1>
+  <p class="lead">How long is a sound wave? Deep sounds have very long waves, which is why thin panels cannot stop bass.</p>
 
   <div class="calc">
-    <div class="card"><h2>Inputs</h2><div id="form"></div></div>
+    <div class="card"><h2>Your values</h2><div id="form"></div></div>
     <div>
-      <div class="card"><h2>Results</h2><div id="kpis"></div><div id="notes"></div></div>
+      <div class="card"><h2>Result</h2><div id="kpis"></div><div id="notes"></div></div>
       <div class="card"><h2>Wavelength by octave band</h2><div id="table"></div></div>
     </div>
   </div>
@@ -59,14 +61,14 @@ f(λ/4 = d) = c / (4 d)</div>
 <script>
 const K = document.getElementById('kpis'), N = document.getElementById('notes'), TB = document.getElementById('table');
 UI.form(document.getElementById('form'), [
-  { group: 'Air' },
+  { group: 'Air', advanced: true },
   { id: 'temp', label: 'Air temperature', unit: '°C', value: 20, min: -50, max: 60 },
   { id: 'p', label: 'Air pressure', unit: 'kPa', value: 101.325, min: 50, max: 120 },
   { group: 'Sound' },
-  { id: 'f', label: 'Frequency', unit: 'Hz', value: 125, min: 1, max: 100000 },
-  { id: 'd', label: 'Absorber depth (with air gap)', unit: 'mm', value: 100, min: 1, max: 10000 },
+  { id: 'f', label: 'Frequency', unit: 'Hz', value: 125, min: 1, max: 100000, quick: [{ label: 'Bass', value: 63 }, { label: 'Low voice', value: 125 }, { label: 'Middle of voices', value: 1000 }, { label: 'Treble', value: 8000 }] },
+  { id: 'd', label: 'Absorber depth (with air gap)', unit: 'mm', value: 100, min: 1, max: 10000, slider: [10, 1000, 10] },
 ], (v, ok) => {
-  if (!ok) { UI.notes(N, [{ level: 'error', text: 'One or more inputs are not correct. Correct the inputs that show in red.' }]); return; }
+  if (!ok) { UI.notes(N, [{ level: 'error', text: 'Look for the red message next to a value, and change that value.' }]); return; }
   const a = AC.air(v.temp, v.p);
   const lam = a.c / v.f;
   UI.kpis(K, [

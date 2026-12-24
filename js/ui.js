@@ -5,28 +5,43 @@
 (function (root) {
   'use strict';
 
-  const PAGES = [
-    { href: 'index.html', label: 'Home' },
-    { href: 'advisor.html', label: 'Room advisor' },
-    { href: 'panels.html', label: 'Panel types' },
-    { href: 'porous.html', label: 'Porous' },
-    { href: 'perforated.html', label: 'Perforated' },
-    { href: 'slotted.html', label: 'Slotted' },
-    { href: 'microperforated.html', label: 'Microperforated' },
-    { href: 'membrane.html', label: 'Membrane' },
-    { href: 'multilayer.html', label: 'Multilayer' },
-    { href: 'clouds.html', label: 'Clouds & baffles' },
-    { href: 'diffuser.html', label: 'Diffusers' },
-    { href: 'helmholtz-resonator.html', label: 'Resonator' },
-    { href: 'resonance.html', label: 'Resonance' },
-    { href: 'flow-resistivity.html', label: 'Flow resistivity' },
-    { href: 'ratings.html', label: 'NRC / αw' },
-    { href: 'reverberation.html', label: 'Reverberation' },
-    { href: 'room-modes.html', label: 'Room modes' },
-    { href: 'sound-in-air.html', label: 'Sound in air' },
-    { href: 'learn.html', label: 'Learn' },
-    { href: 'project.html', label: 'Project' },
-    { href: 'references.html', label: 'References' },
+  /* Menu: plain name first, technical name second. Also used by the home page. */
+  const NAV = [
+    { href: 'advisor.html', label: 'Fix my room' },
+    {
+      label: 'Panels',
+      items: [
+        { href: 'panels.html', label: 'See all panel types', desc: 'Pictures, and which one does what' },
+        { href: 'porous.html', label: 'Wool and foam panels', desc: 'Porous absorber' },
+        { href: 'perforated.html', label: 'Panels with holes', desc: 'Perforated panel' },
+        { href: 'slotted.html', label: 'Slat walls and grooved panels', desc: 'Slotted panel' },
+        { href: 'microperforated.html', label: 'Panels with tiny holes', desc: 'Microperforated panel (MPP)' },
+        { href: 'membrane.html', label: 'Bass panels', desc: 'Membrane absorber' },
+        { href: 'multilayer.html', label: 'Build your own layers', desc: 'Multilayer and broadband' },
+        { href: 'clouds.html', label: 'Ceiling clouds and baffles', desc: 'Hanging absorbers' },
+        { href: 'diffuser.html', label: 'Diffusers', desc: 'QRD, PRD and skyline' },
+        { href: 'helmholtz-resonator.html', label: 'Bass box', desc: 'Helmholtz resonator' },
+      ],
+    },
+    {
+      label: 'Room and sound tools',
+      items: [
+        { href: 'reverberation.html', label: 'Echo time', desc: 'Reverberation time before and after' },
+        { href: 'room-modes.html', label: 'Room resonances', desc: 'Room modes: where bass booms' },
+        { href: 'ratings.html', label: 'Compare products', desc: 'NRC, SAA and αw ratings' },
+        { href: 'resonance.html', label: 'Tune a panel to a pitch', desc: 'Resonance and cavity depth' },
+        { href: 'flow-resistivity.html', label: 'Wool data', desc: 'Flow resistivity' },
+        { href: 'sound-in-air.html', label: 'Wavelength', desc: 'Sound in air' },
+      ],
+    },
+    {
+      label: 'Learn',
+      items: [
+        { href: 'learn.html', label: 'Learn acoustics', desc: 'The basics, with pictures' },
+        { href: 'references.html', label: 'Sources', desc: 'Papers, standards and books' },
+      ],
+    },
+    { href: 'project.html', label: 'My project', project: true },
   ];
 
   const el = (tag, attrs = {}, ...children) => {
@@ -65,53 +80,120 @@
 
   function header() {
     const here = location.pathname.split('/').pop() || 'index.html';
+    const link = (p) =>
+      el('a', { href: p.href, 'aria-current': p.href === here ? 'page' : null }, el('span', { class: 'nav-label' }, p.label), p.desc ? el('small', {}, p.desc) : null);
+
+    // Groups open one at a time. On phones every group is open and the menu button shows all.
+    const groups = [];
+    const closeGroups = (except) => {
+      for (const g of groups) if (g !== except) g.set(false);
+    };
     const nav = el(
       'nav',
-      { class: 'site-nav', id: 'site-nav', 'aria-label': 'Calculators' },
-      PAGES.map((p) => el('a', { href: p.href, 'aria-current': p.href === here ? 'page' : null }, p.label))
+      { class: 'site-nav', id: 'site-nav', 'aria-label': 'Main' },
+      NAV.map((p, i) => {
+        if (!p.items) {
+          const a = link(p);
+          if (p.project) a.append(projectBadge);
+          return a;
+        }
+        const inside = p.items.some((x) => x.href === here);
+        const list = el('div', { class: 'nav-list', id: 'nav-group-' + i }, p.items.map(link));
+        const btn = el('button', { type: 'button', class: 'nav-group-btn' + (inside ? ' here' : ''), 'aria-expanded': 'false', 'aria-controls': 'nav-group-' + i }, p.label);
+        const box = el('div', { class: 'nav-group' }, btn, list);
+        const g = {
+          set(open) {
+            box.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', String(open));
+          },
+        };
+        groups.push(g);
+        btn.addEventListener('click', () => {
+          const open = !box.classList.contains('open');
+          closeGroups(g);
+          g.set(open);
+        });
+        return box;
+      })
     );
     const toggle = el(
       'button',
       {
         class: 'nav-toggle',
+        type: 'button',
         'aria-controls': 'site-nav',
         'aria-expanded': 'false',
-        onclick: (e) => {
-          const open = nav.classList.toggle('open');
-          e.currentTarget.setAttribute('aria-expanded', String(open));
-        },
+        onclick: () => setMenu(!nav.classList.contains('open')),
       },
       'Menu'
     );
+    const setMenu = (open) => {
+      nav.classList.toggle('open', open);
+      document.body.classList.toggle('menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Close' : 'Menu';
+    };
+    document.addEventListener('click', (e) => {
+      if (!nav.contains(e.target)) closeGroups();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeGroups();
+      if (nav.classList.contains('open')) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+
+    const isDark = () =>
+      (document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
     const theme = el(
       'button',
       {
         class: 'theme-toggle',
-        title: 'Change colour theme',
+        type: 'button',
         onclick: () => {
-          const cur =
-            document.documentElement.getAttribute('data-theme') ||
-            (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          const next = cur === 'dark' ? 'light' : 'dark';
+          const next = isDark() ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);
           storageSet('ac-theme', next);
+          theme.textContent = isDark() ? 'Light mode' : 'Dark mode';
           document.dispatchEvent(new Event('themechange'));
         },
       },
-      'Theme'
+      isDark() ? 'Light mode' : 'Dark mode'
     );
     const h = el(
       'header',
       { class: 'site-header' },
       el('div', { class: 'inner' }, el('a', { class: 'brand', href: 'index.html' }, 'Acoustic ', el('span', {}, 'Calculator')), toggle, nav, theme)
     );
-    document.body.prepend(h);
+    const main = document.querySelector('main');
+    if (main && !main.id) main.id = 'main';
+    document.body.prepend(main ? el('a', { class: 'skip-link', href: '#' + main.id, onclick: (e) => { e.preventDefault(); main.tabIndex = -1; main.focus(); } }, 'Skip to the content') : '', h);
     const foot = el(
       'footer',
       { class: 'site-footer' },
-      'The results are predictions from published models. They are not measurements. Make sure that you read the limits on each page.'
+      'The results are calculated estimates, not measurements. Each page tells you its limits. ',
+      el('a', { href: 'references.html' }, 'Sources'),
+      ' · Everything stays in your browser: nothing is sent to a server.'
     );
     document.body.append(foot);
+    document.head.append(
+      el('link', {
+        rel: 'icon',
+        href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f5c'/%3E%3Cg stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M8 13v6M13 9v14M18 6v20M23 11v10'/%3E%3C/g%3E%3C/svg%3E",
+      })
+    );
+    updateProjectBadge();
+  }
+
+  /* Number of designs in the project, shown in the menu. */
+  const projectBadge = el('span', { class: 'nav-badge', hidden: true });
+  function updateProjectBadge() {
+    const n = project.load().items.length;
+    projectBadge.textContent = String(n);
+    projectBadge.hidden = n === 0;
+    projectBadge.setAttribute('aria-label', n + ' saved');
   }
 
   /* ---------------- number formatting ---------------- */
@@ -153,66 +235,228 @@
   }
 
   /* ---------------- form builder ---------------- */
+  /* Room sizes can be shown in metres or feet. All values stay in metres. */
+  const FT = 3.28084;
+  let feet = storageGet('ac-feet') === '1';
+  const ROOM_KEY = 'ac-room-size';
+  const ADVANCED_LABEL = 'More settings';
+
   /**
-   * fields: [{ group } | { id, label, unit, value, min, max, step, type, options, help, showIf }]
-   * Returns { values(), setValue(id, v), valid() }.
+   * fields: [{ group, advanced } | { id, label, unit, value, min, max, step, type, options, help, showIf,
+   *            slider: [min, max, step], quick: [{ label, value }], advanced }]
+   *   type: number (default) | select | tiles (large choices; 'primary' = how many show first) | checkbox
+   *   advanced: put the field (or the whole group) in the closed "More settings" part
+   *   a field with unit 'm' can also be shown in feet, and room sizes L, W, H are remembered between pages
+   * opts: { urlState, extraState, onReset, examples: [{ label, values }] }
+   * Returns { values(), set({id: v}), setValue(id, v), update(), row(id) }.
    */
   function form(container, fields, onChange, opts = {}) {
-    const state = opts.urlState === false ? {} : readUrlState();
+    const url = opts.urlState === false ? {} : readUrlState();
+    let room = {};
+    try {
+      room = JSON.parse(storageGet(ROOM_KEY)) || {};
+    } catch (_) {
+      /* ignore */
+    }
     const inputs = {};
     const rows = {};
-    let fs = null;
+    const sync = {}; // sync[id]() copies the value to the slider, tiles and quick buttons
     const defs = fields.filter((f) => f.id);
+    const isLength = (f) => f.unit === 'm' && !f.type;
+    const isRoom = (f) => isLength(f) && ['L', 'W', 'H'].includes(f.id);
+    const shown = (f, x) => (feet && isLength(f) ? +(x * FT).toFixed(1) : x);
+    const metric = {}; // exact value in metres of the length fields
+
+    if (opts.examples && opts.examples.length) {
+      container.append(
+        el(
+          'div',
+          { class: 'examples' },
+          el('span', {}, 'Start from an example:'),
+          opts.examples.map((x) => el('button', { type: 'button', class: 'chip', onclick: () => set({ ...defaults(), ...x.values }) }, x.label))
+        )
+      );
+    }
+
+    const advBody = el('div');
+    const advBox = el('details', { class: 'advanced' }, el('summary', {}, ADVANCED_LABEL), advBody);
+    let fs = null;
+    let advFs = null; // for single advanced fields in a normal group
+    let groupAdvanced = false;
     for (const f of fields) {
       if (f.group) {
+        // A group with only the air temperature is never needed for a first result.
+        const next = fields.slice(fields.indexOf(f) + 1);
+        const own = next.slice(0, next.some((x) => x.group) ? next.findIndex((x) => x.group) : next.length);
+        groupAdvanced = !!f.advanced || own.every((x) => x.id === 'temp');
         fs = el('fieldset', {}, el('legend', {}, f.group));
-        container.append(fs);
+        (groupAdvanced ? advBody : container).append(fs);
         continue;
       }
       if (!fs) {
         fs = el('fieldset');
         container.append(fs);
       }
+      let parent = fs;
+      if (f.advanced && !groupAdvanced) {
+        if (!advFs) {
+          advFs = el('fieldset');
+          advBody.prepend(advFs);
+        }
+        parent = advFs;
+      }
       const id = 'f-' + f.id;
       let input;
       let row;
-      const init = state[f.id] !== undefined ? state[f.id] : f.value;
-      if (f.type === 'select') {
+      let init = f.value;
+      if (isRoom(f) && Number.isFinite(room[f.id])) init = room[f.id];
+      if (url[f.id] !== undefined) init = url[f.id];
+      const label = () => el('label', { for: id }, f.label);
+      const labelBox = () => el('div', { class: 'label-box' }, label(), helpButton(f.label));
+      if (f.type === 'select' || f.type === 'tiles') {
         input = el('select', { id }, f.options.map((o) => el('option', { value: o.value }, o.label)));
         input.value = String(init);
         if (input.selectedIndex < 0) input.value = String(f.value);
-        row = el('div', { class: 'field' }, el('label', { for: id }, f.label), input);
+        if (f.type === 'select') row = el('div', { class: 'field' }, labelBox(), input);
+        else {
+          input.hidden = true;
+          const radios = f.options.map((o) => {
+            const r = el('input', { type: 'radio', name: id, value: o.value });
+            r.addEventListener('change', () => {
+              input.value = o.value;
+              input.dispatchEvent(new Event('change'));
+            });
+            return { r, box: el('label', { class: 'tile' }, r, el('span', { class: 'tile-title' }, o.label), o.desc ? el('small', {}, o.desc) : null) };
+          });
+          const more = f.primary && f.options.length > f.primary ? el('button', { type: 'button', class: 'chip', 'aria-expanded': 'false' }, 'Show more') : null;
+          const tiles = el('div', { class: 'tiles', role: 'radiogroup', 'aria-label': f.label }, radios.map((x) => x.box));
+          const showAll = () => {
+            radios.forEach((x) => (x.box.hidden = false));
+            if (more) more.hidden = true;
+          };
+          if (more) {
+            radios.slice(f.primary).forEach((x) => (x.box.hidden = true));
+            more.addEventListener('click', () => {
+              showAll();
+              radios[f.primary].r.focus();
+            });
+          }
+          sync[f.id] = () => {
+            const i = f.options.findIndex((o) => o.value === input.value);
+            if (more && i >= f.primary) showAll();
+            radios.forEach((x) => (x.r.checked = x.r.value === input.value));
+          };
+          row = el('div', { class: 'field full' }, input, tiles, more);
+        }
       } else if (f.type === 'checkbox') {
         input = el('input', { id, type: 'checkbox' });
         input.checked = init === true || init === '1' || init === 'true';
-        row = el('div', { class: 'field check' }, input, el('label', { for: id }, f.label));
+        row = el('div', { class: 'field check' }, input, labelBox());
       } else {
-        input = el('input', {
-          id,
-          type: 'number',
-          inputmode: 'decimal',
-          step: f.step ?? 'any',
-          min: f.min,
-          max: f.max,
-        });
+        input = el('input', { id, type: 'number', inputmode: 'decimal', step: 'any' });
         input.value = init;
-        const wrap = el('div', { class: 'input-wrap' + (f.unit ? ' has-unit' : '') }, input, f.unit ? el('span', { class: 'unit' }, f.unit) : null);
-        row = el('div', { class: 'field' }, el('label', { for: id }, f.label), wrap);
+        const unit = f.unit ? el('span', { class: 'unit' }, f.unit) : null;
+        const wrap = el('div', { class: 'input-wrap' + (f.unit ? ' has-unit' : '') }, input, unit);
+        row = el('div', { class: 'field' }, labelBox(), wrap);
+        let range = null;
+        if (f.slider) {
+          const [a, b, s] = f.slider;
+          range = el('input', { type: 'range', class: 'slider', min: a, max: b, step: s, 'aria-label': f.label + ', slider' });
+          range.addEventListener('input', () => {
+            if (isLength(f)) metric[f.id] = Number(range.value);
+            input.value = shown(f, Number(range.value));
+            input.dispatchEvent(new Event('change'));
+          });
+          row.append(range);
+        }
+        let quick = [];
+        if (f.quick) {
+          quick = f.quick.map((q) => ({
+            q,
+            b: el('button', { type: 'button', class: 'chip', onclick: () => set({ [f.id]: q.value }) }, q.label),
+          }));
+          row.append(el('div', { class: 'quick' }, quick.map((x) => x.b)));
+        }
+        if (isLength(f)) {
+          metric[f.id] = Number(init);
+          input.addEventListener('input', () => (metric[f.id] = input.value === '' ? NaN : Number(input.value) / (feet ? FT : 1)));
+        }
+        sync[f.id] = () => {
+          const x = isLength(f) ? metric[f.id] : Number(input.value);
+          if (unit && isLength(f)) unit.textContent = feet ? 'ft' : 'm';
+          if (range && document.activeElement !== range && Number.isFinite(x)) range.value = x;
+          quick.forEach((k) => k.b.setAttribute('aria-pressed', String(k.q.value === x)));
+        };
+        if (isLength(f)) input.value = shown(f, metric[f.id]);
       }
       if (f.help) row.append(el('div', { class: 'help' }, f.help));
-      fs.append(row);
+      parent.append(row);
       inputs[f.id] = input;
       rows[f.id] = row;
       input.addEventListener('input', update);
       input.addEventListener('change', update);
+    }
+    if (advBody.childNodes.length) {
+      // Open it if a link brings a value that is different from the start value.
+      const advIds = defs.filter((f) => advBody.contains(rows[f.id]));
+      advBox.open = advIds.some((f) => url[f.id] !== undefined && String(url[f.id]) !== String(f.type === 'checkbox' ? (f.value ? 1 : 0) : f.value));
+      container.append(advBox);
+    }
+
+    const lengths = defs.filter(isLength);
+    if (lengths.length) {
+      const unitBtn = el('button', { type: 'button', class: 'chip' });
+      const label = () => (unitBtn.textContent = feet ? 'Use metres' : 'Use feet');
+      unitBtn.addEventListener('click', () => {
+        feet = !feet;
+        storageSet('ac-feet', feet ? '1' : '0');
+        for (const f of lengths) if (Number.isFinite(metric[f.id])) inputs[f.id].value = shown(f, metric[f.id]);
+        label();
+        update();
+      });
+      label();
+      rows[lengths[lengths.length - 1].id].after(unitBtn);
+    }
+
+    function defaults() {
+      return Object.fromEntries(defs.map((f) => [f.id, f.value]));
+    }
+    function set(values) {
+      for (const [id, x] of Object.entries(values)) {
+        const f = defs.find((d) => d.id === id);
+        if (!f) continue;
+        if (f.type === 'checkbox') inputs[id].checked = !!x;
+        else {
+          if (isLength(f)) metric[id] = Number(x);
+          inputs[id].value = shown(f, x);
+        }
+      }
+      update();
+    }
+    if (opts.reset !== false) {
+      container.append(
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'link-btn reset-btn',
+            onclick: () => {
+              if (opts.onReset) opts.onReset();
+              set(defaults());
+            },
+          },
+          'Start again with the first values'
+        )
+      );
     }
 
     function rawValues() {
       const v = {};
       for (const f of defs) {
         const i = inputs[f.id];
-        if (f.type === 'select') v[f.id] = i.value;
+        if (f.type === 'select' || f.type === 'tiles') v[f.id] = i.value;
         else if (f.type === 'checkbox') v[f.id] = i.checked;
+        else if (isLength(f)) v[f.id] = i.value === '' ? NaN : +metric[f.id].toFixed(4);
         else v[f.id] = i.value === '' ? NaN : Number(i.value);
       }
       return v;
@@ -227,17 +471,21 @@
         const old = row.querySelector('.err');
         if (old) old.remove();
         row.classList.remove('invalid');
-        if (!visible || f.type === 'select' || f.type === 'checkbox') continue;
+        inputs[f.id].removeAttribute('aria-invalid');
+        if (!visible || f.type) continue;
         const x = v[f.id];
+        const lim = (y) => fmtPlain(shown(f, y)) + (f.unit ? ' ' + (isLength(f) && feet ? 'ft' : f.unit) : '');
         let msg = null;
-        if (!Number.isFinite(x)) msg = 'Type a number.';
+        if (!Number.isFinite(x)) msg = 'Type a number here.';
         else if (f.min !== undefined && (f.exclusiveMin ? x <= f.min : x < f.min))
-          msg = `Use a value ${f.exclusiveMin ? 'more than' : 'of'} ${f.min}${f.exclusiveMin ? '' : ' or more'}.`;
-        else if (f.max !== undefined && x > f.max) msg = `Use a value of ${f.max} or less.`;
+          msg = f.exclusiveMin ? `This must be more than ${lim(f.min)}.` : `The smallest value is ${lim(f.min)}.`;
+        else if (f.max !== undefined && x > f.max) msg = `The largest value is ${lim(f.max)}.`;
         if (msg) {
           ok = false;
           row.classList.add('invalid');
-          row.append(el('div', { class: 'err' }, msg));
+          inputs[f.id].setAttribute('aria-invalid', 'true');
+          row.append(el('div', { class: 'err', role: 'alert' }, msg));
+          if (advBody.contains(row)) advBox.open = true;
         }
       }
       return ok;
@@ -246,21 +494,65 @@
     function update() {
       const v = rawValues();
       const ok = validate(v);
+      for (const id in sync) sync[id]();
+      if (ok && defs.some(isRoom)) storageSet(ROOM_KEY, JSON.stringify({ L: v.L, W: v.W, H: v.H }));
       if (opts.urlState !== false) writeUrlState(opts.extraState ? { ...v, ...opts.extraState() } : v);
+      if (!ok) setSummary('Check the values in red');
       onChange(v, ok);
     }
 
     update();
-    return {
-      values: rawValues,
-      update,
-      setValue(id, val) {
-        const i = inputs[id];
-        if (i.type === 'checkbox') i.checked = !!val;
-        else i.value = val;
-      },
-    };
+    return { values: rawValues, update, set, setValue: (id, x) => set({ [id]: x }), row: (id) => rows[id] };
   }
+  const fmtPlain = (x) => x.toLocaleString('en-GB', { maximumFractionDigits: 4 });
+
+  // A link with values that is opened on the same page changes only the hash: load it.
+  window.addEventListener('hashchange', () => {
+    if (location.hash.includes('=')) location.reload();
+  });
+
+  /* ---------------- "?" explanations ---------------- */
+  let tip = null;
+  let tipOwner = null;
+  function closeTip() {
+    if (tip) tip.remove();
+    if (tipOwner) tipOwner.setAttribute('aria-expanded', 'false');
+    tip = tipOwner = null;
+  }
+  /** A small "?" button if the glossary explains this label, else null. */
+  function helpButton(label) {
+    const g = root.GLOSSARY && root.GLOSSARY.find(label);
+    if (!g) return null;
+    const b = el('button', { type: 'button', class: 'help-btn no-print', 'aria-label': 'What is this? ' + g.title, 'aria-expanded': 'false' }, '?');
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const again = tipOwner === b;
+      closeTip();
+      if (again) return;
+      tipOwner = b;
+      b.setAttribute('aria-expanded', 'true');
+      tip = el('div', { class: 'tip', role: 'status' }, el('b', {}, g.title), el('p', {}, g.text));
+      document.body.append(tip);
+      const r = b.getBoundingClientRect();
+      const w = tip.offsetWidth;
+      const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), document.documentElement.clientWidth - w - 8);
+      const below = r.bottom + 8 + tip.offsetHeight < window.innerHeight;
+      tip.style.left = left + window.scrollX + 'px';
+      tip.style.top = (below ? r.bottom + 8 : r.top - 8 - tip.offsetHeight) + window.scrollY + 'px';
+    });
+    return b;
+  }
+  document.addEventListener('click', (e) => {
+    if (tip && !tip.contains(e.target)) closeTip();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && tip) {
+      const o = tipOwner;
+      closeTip();
+      if (o) o.focus();
+    }
+  });
 
   /* ---------------- chart ---------------- */
   const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -535,10 +827,19 @@
     }, 0);
   }
 
+  /** Errors and warnings are always visible. Several background notes are folded. */
   function notes(container, list) {
+    const wasOpen = !!container.querySelector('details[open]');
     container.innerHTML = '';
     if (!list.length) return;
-    container.append(el('ul', { class: 'notes' }, list.map((n) => el('li', { class: n.level || '' }, n.text))));
+    const li = (n) => el('li', { class: n.level || '', role: n.level === 'error' ? 'alert' : null }, n.text);
+    const main = list.filter((n) => n.level);
+    const info = list.filter((n) => !n.level);
+    if (main.length) container.append(el('ul', { class: 'notes' }, main.map(li)));
+    if (!info.length) return;
+    const ul = el('ul', { class: 'notes' }, info.map(li));
+    if (list.length === 1) container.append(ul);
+    else container.append(el('details', { class: 'more-notes', open: wasOpen }, el('summary', {}, `Good to know (${info.length})`), ul));
   }
 
   function kpis(container, items) {
@@ -546,7 +847,33 @@
     container.classList.add('kpis');
     for (const k of items) {
       container.append(
-        el('div', { class: 'kpi' }, el('div', { class: 'label' }, k.label), el('div', { class: 'value' }, k.value), k.sub ? el('div', { class: 'sub' }, k.sub) : null)
+        el(
+          'div',
+          { class: 'kpi' },
+          el('div', { class: 'label' }, k.label, helpButton(k.label)),
+          el('div', { class: 'value' }, k.value),
+          k.sub ? el('div', { class: 'sub' }, k.sub) : null
+        )
+      );
+    }
+    // The first result also shows in the bar at the bottom of phone screens.
+    if (items.length && container.closest('.calc')) setSummary(`${items[0].label}: ${items[0].value}`);
+  }
+
+  /** Horizontal bars, 0…1: [{ label, desc, value, word }] */
+  function meters(container, items) {
+    container.innerHTML = '';
+    container.classList.add('meters');
+    for (const m of items) {
+      const pct = Math.round(m.value * 100);
+      container.append(
+        el(
+          'div',
+          { class: 'meter' },
+          el('div', { class: 'meter-head' }, el('b', {}, m.label), el('span', {}, `${m.word} · ${pct} %`)),
+          el('div', { class: 'meter-track', role: 'img', 'aria-label': `${m.label}: ${pct} % absorbed, ${m.word}` }, el('div', { class: 'meter-fill', style: `width:${pct}%` })),
+          el('small', {}, m.desc)
+        )
       );
     }
   }
@@ -565,8 +892,8 @@
   }
 
   /* Shared panel results for the reverberation page */
-  function savePanelResult(name, octaveAlpha) {
-    storageSet('ac-last-panel', JSON.stringify({ name, octaveAlpha, saved: new Date().toISOString() }));
+  function savePanelResult(name, octaveAlpha, size) {
+    storageSet('ac-last-panel', JSON.stringify({ name, octaveAlpha, size, saved: new Date().toISOString() }));
   }
   function loadPanelResult() {
     try {
@@ -598,35 +925,90 @@
       item.savedAt = new Date().toISOString();
       p.items.push(item);
       project.save(p);
+      updateProjectBadge();
       return item;
     },
     empty: emptyProject,
   };
 
-  /* Phones: a floating button that jumps between the inputs and the results. */
-  function jumpButton() {
+  /*
+   * Phones: a bar at the bottom shows the main result while the person changes
+   * the inputs, with one button that jumps between the inputs and the results.
+   */
+  const summaryText = el('span', { class: 'mini-text' });
+  function setSummary(text) {
+    summaryText.textContent = text;
+  }
+  function miniBar() {
     const calc = document.querySelector('.calc');
     if (!calc || calc.children.length < 2) return;
     const inputs = calc.children[0];
     const results = calc.children[1];
-    const btn = el('button', { class: 'jump-btn', type: 'button', 'aria-label': 'Go to the results' }, 'Results ↓');
+    const btn = el('button', { type: 'button' });
     let toResults = true;
     btn.addEventListener('click', () => {
-      (toResults ? results : inputs).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (toResults ? results : inputs).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     });
+    const bar = el('div', { class: 'mini-bar no-print' }, summaryText, btn);
     const update = () => {
-      const r = results.getBoundingClientRect();
-      toResults = r.top > window.innerHeight * 0.5;
-      btn.textContent = toResults ? 'Results ↓' : 'Inputs ↑';
-      btn.setAttribute('aria-label', toResults ? 'Go to the results' : 'Go to the inputs');
+      toResults = results.getBoundingClientRect().top > window.innerHeight * 0.5;
+      btn.textContent = toResults ? 'See result ↓' : 'Change values ↑';
     };
     window.addEventListener('scroll', update, { passive: true });
-    document.body.append(btn);
+    document.body.append(bar);
     update();
   }
 
+  /* Calculator pages: put each chapter of the long text in a part that opens on click. */
+  const CHAPTERS = {
+    'How to use': 'How to use this page',
+    Description: 'What it is and how it works',
+    Method: 'Formulas and method',
+    Limits: 'When not to trust the result',
+  };
+  function foldText() {
+    if (!document.querySelector('.calc')) return;
+    for (const sec of document.querySelectorAll('section.doc')) {
+      const heads = [...sec.querySelectorAll(':scope > h2')];
+      if (!heads.length) continue;
+      sec.classList.add('folded');
+      sec.prepend(el('h2', {}, 'More about this page'));
+      for (const h of heads) {
+        const body = el('div', { class: 'fold-body' });
+        const d = el('details', { class: 'fold' }, el('summary', {}, CHAPTERS[h.textContent.trim()] || h.textContent), body);
+        let n = h.nextSibling;
+        h.replaceWith(d);
+        while (n && !(n.nodeType === 1 && n.tagName === 'H2')) {
+          const next = n.nextSibling;
+          body.append(n);
+          n = next;
+        }
+      }
+    }
+  }
+
+  /** Open every closed part around an element, then scroll to it. */
+  function reveal(target) {
+    for (let p = target.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+    target.scrollIntoView({ block: 'center' });
+    target.classList.add('flash');
+    setTimeout(() => target.classList.remove('flash'), 2000);
+  }
+  // Source numbers [1]: go to the source, but keep the inputs that are in the page address.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#ref-"]');
+    const target = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!target) return;
+    e.preventDefault();
+    reveal(target);
+  });
+  // Paper has no closed parts.
+  window.addEventListener('beforeprint', () => document.querySelectorAll('details.fold').forEach((d) => (d.open = true)));
+
   document.addEventListener('DOMContentLoaded', header);
-  document.addEventListener('DOMContentLoaded', jumpButton);
+  document.addEventListener('DOMContentLoaded', miniBar);
+  document.addEventListener('DOMContentLoaded', foldText);
 
   root.UI = {
     el,
@@ -641,6 +1023,12 @@
     downloadCsv,
     notes,
     kpis,
+    meters,
+    helpButton,
+    setSummary,
+    reveal,
+    NAV,
+    feet: () => feet,
     copyLink,
     savePanelResult,
     project,

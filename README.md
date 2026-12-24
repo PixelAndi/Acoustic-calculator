@@ -6,7 +6,7 @@ Web calculators for the design of acoustic absorber panels. The calculators are 
 
 | Page | What it calculates |
 | --- | --- |
-| `advisor.html` | Room treatment advisor: target RT60 for the room use, absorption needed, ranked solutions (panels, shop product types, your own products from data sheets), furniture tips |
+| `advisor.html` | "Fix my room": three questions (use, size, what is in it) and a plain answer in panels. Behind it: target RT60 for the room use, absorption needed, ranked solutions (panels, shop product types, your own products from data sheets), furniture tips |
 | `panels.html` | Visual guide to all panel types, with a link to the correct calculator |
 | `porous.html` | Absorption of a porous layer on a wall, with or without an air gap |
 | `perforated.html` | Absorption of a panel with round holes over a cavity |
@@ -28,17 +28,19 @@ Web calculators for the design of acoustic absorber panels. The calculators are 
 
 Each calculator shows a drawing of the panel that changes with the inputs: the real hole or slot layout, slats, fabric, cloud side view with the reflection direction, diffuser wells and blocks.
 
-The absorber pages calculate for normal incidence, one angle, or a diffuse field (Paris integral). They show the absorption by 1/3-octave and octave band, NRC, SAA and αw. You can keep curves to compare them, download a CSV file, and copy a link that contains the inputs.
+Each result starts with one plain sentence and three bars (bass, voices, treble). Expert values are in "More settings". Click "?" for an explanation of a term.
+
+The absorber pages calculate for a diffuse field (Paris integral, the start value), normal incidence, or one angle. The start value for the porous model is Miki. Delany & Bazley is also available. "Fix my room" uses Delany & Bazley. They show the absorption by 1/3-octave and octave band, NRC, SAA and αw. You can keep curves to compare them, download a CSV file, and copy a link that contains the inputs.
 
 ## How to use
 
 1. Open `index.html` in a web browser.
-2. Select a calculator.
+2. Select your room, or select a calculator.
 
 ### Project document
 
 1. On a panel page, make a design.
-2. In "Add to project document", type a panel name, the panel size and the quantity. Click "Add to project".
+2. Below the result, type a name and how many panels you want. Click "Add to my project".
 3. Do steps 1 and 2 again for all panel types in the project.
 4. Open `project.html`. Type the project name, room, author and notes.
 5. Click "Print or save as PDF". To get a PDF, select "Save as PDF" as the printer.

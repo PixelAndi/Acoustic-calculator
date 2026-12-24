@@ -3,31 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Absorption Ratings Calculator</title>
+<title>Compare products (NRC, SAA and αw ratings) – Acoustic Calculator</title>
 <meta name="description" content="Calculate NRC, SAA (ASTM C423), the weighted sound absorption coefficient αw and the absorption class (ISO 11654) from band values.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
 </head>
 <body>
 <main>
-  <h1>Absorption ratings: NRC, SAA and αw</h1>
-  <p class="lead">Type the sound absorption coefficients of a product. The tool calculates the single-number ratings of ASTM C423 and ISO 11654.</p>
+  <h1>Compare products <small>NRC, SAA and αw ratings</small></h1>
+  <p class="lead">Type the absorption values from a data sheet. You get the standard ratings, so that you can compare products from different shops.</p>
 
   <div class="calc">
     <div class="card">
-      <h2>Inputs</h2>
+      <h2>Your values</h2>
       <div id="form"></div>
       <div id="bands"></div>
       <div class="btn-row">
-        <button class="btn" id="load" type="button">Load last panel result</button>
+        <button class="btn" id="load" type="button">Use my last panel</button>
         <button class="btn" id="clear" type="button">Clear values</button>
       </div>
     </div>
     <div>
-      <div class="card"><h2>Results</h2><div id="kpis"></div><div id="chart"></div><div id="notes"></div></div>
+      <div class="card"><h2>Result</h2><div id="kpis"></div><div id="chart"></div><div id="notes"></div></div>
       <div class="card"><h2>ISO 11654 steps</h2><div id="steps"></div></div>
     </div>
   </div>
@@ -137,7 +139,7 @@ UI.form(document.getElementById('form'), [
 document.getElementById('clear').addEventListener('click', () => { store[mode] = {}; buildBands(); calc(); });
 document.getElementById('load').addEventListener('click', () => {
   const p = UI.loadPanelResult();
-  if (!p) { UI.notes(N, [{ level: 'warn', text: 'No panel result is saved. On a panel page, click "Save result for other pages" first.' }]); return; }
+  if (!p) { UI.notes(N, [{ level: 'warn', text: 'You have not designed a panel yet. Open a panel page first.' }]); return; }
   if (!p.octaveAlpha) { UI.notes(N, [{ level: 'warn', text: 'The saved result is an absorption area of objects (m²), not an absorption coefficient. Ratings need absorption coefficients.' }]); return; }
   document.getElementById('f-bandType').value = 'octave';
   mode = 'octave';

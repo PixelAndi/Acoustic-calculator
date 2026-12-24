@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Porous Absorber Calculator</title>
+<title>Wool and foam panels (Porous absorber) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the sound absorption of a porous absorber (mineral wool, glass wool, foam) on a rigid wall, with or without an air gap.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
@@ -15,19 +17,18 @@
 </head>
 <body>
 <main>
-  <h1>Porous absorber</h1>
-  <p class="lead">This calculator gives the sound absorption of a porous layer on a rigid wall. The layer can be mineral wool, glass wool or open-cell foam. You can add an air gap between the layer and the wall.</p>
+  <h1>Wool and foam panels <small>Porous absorber</small></h1>
+  <p class="lead">The most common sound panel: mineral wool or foam in a frame, covered with fabric. Change the thickness and see what it absorbs.</p>
 
   <div id="calc"></div>
 
   <section class="doc">
     <h2>How to use</h2>
     <ol>
-      <li>Type the thickness of the porous layer.</li>
-      <li>Type the flow resistivity of the material. Get this value from the data sheet of the material.</li>
+      <li>Select an example, or move the slider to the thickness of the wool or foam.</li>
+      <li>Select the wool type. If you have the data sheet, type its flow resistivity.</li>
       <li>Type the air gap between the layer and the wall. Type 0 if the layer touches the wall.</li>
-      <li>Select the incident sound. Use "Diffuse" for a normal room.</li>
-      <li>Read the curve and the band table. To compare two designs, click "Keep curve for comparison" and then change the inputs.</li>
+      <li>Read the result. To compare two designs, click "Compare: keep this curve" and then change the values.</li>
     </ol>
 
     <h2>Description</h2>
@@ -68,14 +69,20 @@ AbsorberPage.init(document.getElementById('calc'), {
   type: 'porous',
   name: 'Porous',
   file: 'porous-absorber.csv',
+  examples: [
+    { label: 'Thin foam (25 mm)', values: { ta: 25, sigma: 5000 } },
+    { label: 'Normal panel (50 mm)', values: { ta: 50 } },
+    { label: 'Panel with air gap', values: { ta: 50, gap: 100 } },
+    { label: 'Thick bass panel', values: { ta: 100, gap: 200 } },
+  ],
   cavityOption: true,
   fields: [
-    { group: 'Porous layer' },
-    { id: 'ta', label: 'Thickness', unit: 'mm', value: 50, min: 1, max: 1000 },
+    { group: 'The wool or foam' },
+    { id: 'ta', label: 'Thickness', unit: 'mm', value: 50, min: 1, max: 1000, slider: [10, 200, 5] },
     AbsorberPage.sigmaField(10000),
     AbsorberPage.porousModelField,
     { group: 'Mounting' },
-    { id: 'gap', label: 'Air gap to wall', unit: 'mm', value: 0, min: 0, max: 2000 },
+    { id: 'gap', label: 'Air gap to wall', unit: 'mm', value: 0, min: 0, max: 2000, slider: [0, 300, 5], help: 'A gap behind the panel is a free way to absorb deeper sounds.' },
   ],
   visual(v, b) {
     return ['panel', { w: v.pw, h: v.ph, depth: v.ta, material: 'fabric', face: 'fabric', title: 'Fabric-covered porous panel',
@@ -86,7 +93,7 @@ AbsorberPage.init(document.getElementById('calc'), {
       { type: 'air', thickness: v.gap / 1000 },
       { type: 'porous', thickness: v.ta / 1000, sigma: v.sigma, model: v.model },
     ];
-    const parts = [{ kind: 'porous', label: 'Porous', mm: v.ta }];
+    const parts = [{ kind: 'porous', label: 'Wool or foam', mm: v.ta }];
     if (v.gap > 0) parts.push({ kind: 'air', label: 'Air', mm: v.gap });
     const depth = (v.ta + v.gap) / 1000;
     return {

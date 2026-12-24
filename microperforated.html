@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Microperforated Panel Calculator</title>
+<title>Panels with tiny holes (Microperforated panel (MPP)) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the sound absorption of a microperforated panel (MPP) with sub-millimetre holes over an air cavity, with Maa's exact model.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
@@ -15,8 +17,8 @@
 </head>
 <body>
 <main>
-  <h1>Microperforated panel (MPP)</h1>
-  <p class="lead">This calculator gives the sound absorption of a thin panel with very small holes (less than 1 mm) in front of an air cavity. An MPP does not need a porous absorber.</p>
+  <h1>Panels with tiny holes <small>Microperforated panel (MPP)</small></h1>
+  <p class="lead">A thin sheet with holes smaller than 1 mm. It absorbs sound without any wool, and it can be see-through.</p>
 
   <div id="calc"></div>
 
@@ -65,14 +67,14 @@ AbsorberPage.init(document.getElementById('calc'), {
   fields: [
     { group: 'Panel' },
     { id: 't', label: 'Panel thickness', unit: 'mm', value: 0.5, min: 0.01, max: 20 },
-    { id: 'dh', label: 'Hole diameter', unit: 'mm', value: 0.4, min: 0.01, max: 5 },
-    { id: 'D', label: 'Hole spacing (centre to centre)', unit: 'mm', value: 4, min: 0.02, max: 100 },
+    { id: 'dh', label: 'Hole diameter', unit: 'mm', value: 0.4, min: 0.01, max: 5, slider: [0.1, 1, 0.05] },
+    { id: 'D', label: 'Hole spacing (centre to centre)', unit: 'mm', value: 4, min: 0.02, max: 100, slider: [1, 10, 0.1] },
     { id: 'pattern', label: 'Hole pattern', type: 'select', value: 'square', options: [
       { value: 'square', label: 'Square grid' }, { value: 'triangular', label: 'Triangular grid' }] },
     { id: 'mat', label: 'Sheet material (drawing only)', type: 'select', value: 'metal', options: [
       { value: 'metal', label: 'Metal' }, { value: 'acrylic', label: 'Acrylic / glass' }, { value: 'wood', label: 'Wood veneer' }] },
     { group: 'Cavity' },
-    { id: 'depth', label: 'Air cavity depth', unit: 'mm', value: 50, min: 1, max: 2000 },
+    { id: 'depth', label: 'Air cavity depth', unit: 'mm', value: 50, min: 1, max: 2000, slider: [10, 300, 5] },
   ],
   visual(v, b) {
     return ['panel', { w: v.pw, h: v.ph, depth: v.t + v.depth, material: v.mat || 'metal', face: 'micro', title: 'Microperforated panel',

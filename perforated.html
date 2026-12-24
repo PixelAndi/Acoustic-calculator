@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perforated Panel Calculator</title>
+<title>Panels with holes (Perforated panel absorber) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the sound absorption of a perforated panel (round holes) over a cavity with porous absorber.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
@@ -15,8 +17,8 @@
 </head>
 <body>
 <main>
-  <h1>Perforated panel absorber</h1>
-  <p class="lead">This calculator gives the sound absorption of a panel with round holes in front of a cavity. The cavity can contain a porous absorber. This is a Helmholtz resonator absorber.</p>
+  <h1>Panels with holes <small>Perforated panel absorber</small></h1>
+  <p class="lead">A board with round holes on a frame, with wool behind it. It absorbs one range of pitches very well. You choose the range.</p>
 
   <div id="calc"></div>
 
@@ -73,12 +75,18 @@ AbsorberPage.init(document.getElementById('calc'), {
   type: 'perforated',
   name: 'Perforated',
   file: 'perforated-panel.csv',
+  examples: [
+    { label: 'Bass', values: { t: 18, dh: 8, D: 64, depth: 200, ta: 50 } },
+    { label: 'Low voices', values: {} },
+    { label: 'Pegboard', values: { t: 6.35, dh: 7.14, D: 25.4, depth: 50, ta: 50 } },
+    { label: 'Many holes', values: { t: 6, dh: 8, D: 16, depth: 50, ta: 50 } },
+  ],
   cavityOption: true,
   fields: [
     { group: 'Panel' },
     { id: 't', label: 'Panel thickness', unit: 'mm', value: 12, min: 0.1, max: 100 },
-    { id: 'dh', label: 'Hole diameter', unit: 'mm', value: 8, min: 0.1, max: 200 },
-    { id: 'D', label: 'Hole spacing (centre to centre)', unit: 'mm', value: 32, min: 0.2, max: 1000 },
+    { id: 'dh', label: 'Hole diameter', unit: 'mm', value: 8, min: 0.1, max: 200, slider: [1, 20, 0.5] },
+    { id: 'D', label: 'Hole spacing (centre to centre)', unit: 'mm', value: 32, min: 0.2, max: 1000, slider: [8, 100, 1] },
     { id: 'pattern', label: 'Hole pattern', type: 'select', value: 'square', options: [
       { value: 'square', label: 'Square grid' }, { value: 'triangular', label: 'Triangular grid' }] },
     ...cavityFields,

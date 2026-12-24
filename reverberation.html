@@ -3,29 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reverberation Time Calculator</title>
+<title>Echo time (Reverberation time (RT60)) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the reverberation time (RT60) of a room before and after you add absorber panels, with the Sabine or Eyring formula.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
 </head>
 <body>
 <main>
-  <h1>Reverberation time</h1>
-  <p class="lead">Find the reverberation time (RT60) of a room. Then add absorber panels and see the new reverberation time in each octave band.</p>
+  <h1>Echo time <small>Reverberation time (RT60)</small></h1>
+  <p class="lead">How long does sound stay in your room, and how much shorter does it get with panels? For a complete recommendation, use <a href="advisor.html">Fix my room</a>.</p>
 
-  <div class="calc">
+  <div class="calc wide-inputs">
     <div class="card">
-      <h2>Inputs</h2>
+      <h2>Your values</h2>
       <div id="form"></div>
       <h3>Values per octave band</h3>
       <div id="bands"></div>
-      <div class="btn-row"><button class="btn" id="load" type="button">Load last panel result</button></div>
+      <div class="btn-row"><button class="btn" id="load" type="button">Use my last panel</button></div>
+      <div class="derived" id="loadMsg" role="status"></div>
     </div>
     <div>
-      <div class="card"><h2>Results</h2><div id="kpis"></div><div id="chart"></div><div id="notes"></div></div>
+      <div class="card"><h2>Result</h2><div id="kpis"></div><div id="chart"></div><div id="notes"></div></div>
       <div class="card"><h2>Results per band</h2><div id="table"></div></div>
     </div>
   </div>
@@ -36,7 +39,7 @@
       <li>Type the length, width and height of the room.</li>
       <li>Select how you know the room now: the mean absorption coefficient, or a measured reverberation time.</li>
       <li>Type these values for each octave band.</li>
-      <li>Type the total area of the panels and their absorption coefficients. To use a result from a panel page, click "Save result for other pages" on that page. Then click "Load last panel result" here.</li>
+      <li>Type the total area of the panels and their absorption coefficients. To use the last panel that you designed here, click "Use my last panel".</li>
       <li>For hanging objects (clouds, baffles, furniture), type their equivalent absorption area in the column "Extra A". The clouds and baffles page fills this column.</li>
       <li>Read the reverberation time before and after.</li>
     </ol>
@@ -96,22 +99,23 @@ function buildBands(v) {
 }
 
 let lastExisting = null;
+const fromClouds = UI.readUrlState().use === 'last'; // from the clouds page: only the hanging panels count
 form = UI.form(document.getElementById('form'), [
   { group: 'Room' },
-  { id: 'L', label: 'Length', unit: 'm', value: 8, min: 0.5, max: 500 },
-  { id: 'W', label: 'Width', unit: 'm', value: 6, min: 0.5, max: 500 },
-  { id: 'H', label: 'Height', unit: 'm', value: 3, min: 0.5, max: 100 },
+  { id: 'L', label: 'Length', unit: 'm', value: 8, min: 0.5, max: 500, slider: [1.5, 15, 0.1] },
+  { id: 'W', label: 'Width', unit: 'm', value: 6, min: 0.5, max: 500, slider: [1.5, 15, 0.1] },
+  { id: 'H', label: 'Height', unit: 'm', value: 3, min: 0.5, max: 100, slider: [2, 6, 0.1] },
   { id: 'existing', label: 'Room now', type: 'select', value: 'alpha', options: [
-    { value: 'alpha', label: 'Mean absorption coefficient' }, { value: 'rt', label: 'Measured RT60' }] },
-  { id: 'formula', label: 'Formula', type: 'select', value: 'sabine', options: [
+    { value: 'alpha', label: 'Absorption α' }, { value: 'rt', label: 'Measured RT60' }] },
+  { id: 'formula', label: 'Formula', advanced: true, type: 'select', value: 'sabine', options: [
     { value: 'sabine', label: 'Sabine' }, { value: 'eyring', label: 'Eyring' }] },
   { group: 'Panels' },
-  { id: 'Sp', label: 'Total panel area', unit: 'm²', value: 20, min: 0, max: 100000 },
+  { id: 'Sp', label: 'Total panel area', unit: 'm²', value: 20, min: 0, max: 100000, slider: [0, 60, 1] },
   { group: 'Air' },
   { id: 'temp', label: 'Air temperature', unit: '°C', value: 20, min: -20, max: 50 },
 ], (v, ok) => {
   if (v.existing !== lastExisting) { lastExisting = v.existing; buildBands(v); }
-  if (!ok) { UI.notes(N, [{ level: 'error', text: 'One or more inputs are not correct. Correct the inputs that show in red.' }]); return; }
+  if (!ok) { UI.notes(N, [{ level: 'error', text: 'Look for the red message next to a value, and change that value.' }]); return; }
   const c = AC.air(v.temp).c;
   const V = v.L * v.W * v.H;
   const S = 2 * (v.L * v.W + v.L * v.H + v.W * v.H);
@@ -152,14 +156,18 @@ form = UI.form(document.getElementById('form'), [
   n.push({ text: `Formula: ${v.formula === 'eyring' ? 'Eyring' : 'Sabine'}. Air absorption is not included.` });
   UI.notes(N, n);
 });
-document.getElementById('load').addEventListener('click', () => {
+function useLast() {
   const p = UI.loadPanelResult();
-  if (!p) { UI.notes(N, [{ level: 'warn', text: 'No panel result is saved. On a panel page, click "Save result for other pages" first.' }]); return; }
+  const M = document.getElementById('loadMsg');
+  if (!p) { M.textContent = 'You have not designed a panel yet. Open a panel page first.'; return; }
+  M.textContent = 'In use: ' + p.name + (p.objectArea ? '. It is in the column "Extra A".' : '. Now set the total panel area.');
   if (p.objectArea) for (const b of OCTS) data.extra[b] = +(p.objectArea[b] ?? 0).toFixed(2);
   else for (const b of OCTS) data.panel[b] = +(p.octaveAlpha[b] ?? 0).toFixed(3);
   lastExisting = null;
   form.update();
-});
+}
+document.getElementById('load').addEventListener('click', useLast);
+if (fromClouds) { form.set({ Sp: 0 }); useLast(); }
 </script>
 </body>
 </html>

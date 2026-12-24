@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room Modes Calculator</title>
+<title>Room resonances (Room modes) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the axial, tangential and oblique room modes of a rectangular room and the Schroeder frequency.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
 </head>
 <body>
 <main>
-  <h1>Room modes</h1>
-  <p class="lead">This tool gives the resonance frequencies (modes) of a rectangular room. Use it to find the low frequencies that a bass absorber must control.</p>
+  <h1>Room resonances <small>Room modes</small></h1>
+  <p class="lead">Every room makes some bass notes boom. Type the size of the room to see which notes.</p>
 
   <div class="calc">
-    <div class="card"><h2>Inputs</h2><div id="form"></div></div>
+    <div class="card"><h2>Your values</h2><div id="form"></div></div>
     <div>
-      <div class="card"><h2>Results</h2><div id="kpis"></div><div id="chart"></div><div id="notes"></div></div>
+      <div class="card"><h2>Result</h2><div id="kpis"></div><div id="chart"></div><div id="notes"></div></div>
       <div class="card"><h2>Mode list</h2><div class="btn-row" style="margin:0 0 .6rem"><button class="btn" id="csv" type="button">Download CSV</button></div><div id="table"></div></div>
     </div>
   </div>
@@ -61,16 +63,16 @@ let modes = [];
 document.getElementById('csv').addEventListener('click', () => UI.downloadCsv('room-modes.csv', ['f (Hz)', 'nx', 'ny', 'nz', 'type'], modes.map((m) => [m.f.toFixed(2), m.nx, m.ny, m.nz, m.type])));
 UI.form(document.getElementById('form'), [
   { group: 'Room' },
-  { id: 'L', label: 'Length', unit: 'm', value: 6, min: 0.5, max: 200 },
-  { id: 'W', label: 'Width', unit: 'm', value: 4.2, min: 0.5, max: 200 },
-  { id: 'H', label: 'Height', unit: 'm', value: 2.7, min: 0.5, max: 100 },
-  { group: 'Display' },
+  { id: 'L', label: 'Length', unit: 'm', value: 6, min: 0.5, max: 200, slider: [1.5, 15, 0.1] },
+  { id: 'W', label: 'Width', unit: 'm', value: 4.2, min: 0.5, max: 200, slider: [1.5, 15, 0.1] },
+  { id: 'H', label: 'Height', unit: 'm', value: 2.7, min: 0.5, max: 100, slider: [2, 6, 0.1] },
+  { group: 'Display', advanced: true },
   { id: 'fmax', label: 'Maximum frequency', unit: 'Hz', value: 200, min: 20, max: 1000 },
   { id: 'rt', label: 'Reverberation time (optional)', unit: 's', value: 0.5, min: 0, max: 20, help: 'Type 0 to hide the Schroeder frequency.' },
   { group: 'Air' },
   { id: 'temp', label: 'Air temperature', unit: '°C', value: 20, min: -20, max: 50 },
 ], (v, ok) => {
-  if (!ok) { UI.notes(N, [{ level: 'error', text: 'One or more inputs are not correct. Correct the inputs that show in red.' }]); return; }
+  if (!ok) { UI.notes(N, [{ level: 'error', text: 'Look for the red message next to a value, and change that value.' }]); return; }
   const c = AC.air(v.temp).c;
   modes = AC.roomModes({ L: v.L, W: v.W, H: v.H, c, fMax: v.fmax, maxOrder: 60 });
   const V = v.L * v.W * v.H;

@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Slotted Panel Calculator</title>
+<title>Slat walls and grooved panels (Slotted panel absorber) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the sound absorption of a slotted panel or a slatted wall over a cavity with porous absorber.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
@@ -15,8 +17,8 @@
 </head>
 <body>
 <main>
-  <h1>Slotted panel absorber</h1>
-  <p class="lead">This calculator gives the sound absorption of a panel with long parallel slots in front of a cavity. Use it also for a wall of slats with gaps between them.</p>
+  <h1>Slat walls and grooved panels <small>Slotted panel absorber</small></h1>
+  <p class="lead">Wood slats with gaps, or a board with long slots, with wool behind it. The gaps and the depth set which pitches it absorbs.</p>
 
   <div id="calc"></div>
 
@@ -71,8 +73,8 @@ AbsorberPage.init(document.getElementById('calc'), {
   fields: [
     { group: 'Panel' },
     { id: 't', label: 'Panel thickness', unit: 'mm', value: 16, min: 0.1, max: 200 },
-    { id: 'w', label: 'Slot width', unit: 'mm', value: 5, min: 0.05, max: 500 },
-    { id: 'pitch', label: 'Slot pitch (centre to centre)', unit: 'mm', value: 50, min: 0.1, max: 2000 },
+    { id: 'w', label: 'Slot width', unit: 'mm', value: 5, min: 0.05, max: 500, slider: [1, 40, 1] },
+    { id: 'pitch', label: 'Slot pitch (centre to centre)', unit: 'mm', value: 50, min: 0.1, max: 2000, slider: [10, 150, 1] },
     { id: 'look', label: 'Construction', type: 'select', value: 'slots', options: [
       { value: 'slots', label: 'Slots cut in one panel' }, { value: 'slats', label: 'Separate slats with gaps' }] },
     ...AbsorberPage.cavityFields,

@@ -3,34 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ceiling Clouds and Baffles</title>
+<title>Ceiling clouds and baffles (Hanging absorbers) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the equivalent sound absorption area of flat ceiling clouds, tilted clouds and vertical hanging baffles made of porous material.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/absorber.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
 </head>
 <body>
 <main>
-  <h1>Ceiling clouds, tilted clouds and baffles</h1>
-  <p class="lead">This calculator gives the sound absorption of porous panels that hang in a room: horizontal clouds, tilted clouds and vertical baffles. The result is the equivalent absorption area of each object in m².</p>
+  <h1>Ceiling clouds and baffles <small>Hanging absorbers</small></h1>
+  <p class="lead">Panels that hang from the ceiling: flat, tilted or upright. Good if your walls are full. You get the effect of each panel and of all panels together.</p>
 
   <div class="calc">
-    <div class="card"><h2>Inputs</h2><div id="form"></div>
-      <div class="btn-row"><button class="btn" id="link" type="button">Copy link to these inputs</button></div>
+    <div class="card"><h2>Your values</h2><div id="form"></div>
+      <div class="btn-row"><button class="btn" id="link" type="button">Copy a link to this design</button></div>
     </div>
     <div>
       <div class="card"><h2>What it looks like</h2><div id="view" class="panel-view"></div><div id="view2" class="panel-view" style="margin-top:.6rem"></div></div>
-      <div class="card"><h2>Results</h2><div id="kpis"></div><div id="chart"></div>
-        <div class="btn-row"><button class="btn" id="csv" type="button">Download CSV</button><button class="btn primary" id="save" type="button">Save result for other pages</button></div>
-        <div class="derived" id="saveMsg" role="status"></div>
+      <div class="card"><h2>Result</h2><div id="kpis"></div><div id="chart"></div>
+        <div class="btn-row"><button class="btn" id="csv" type="button">Download CSV</button><button class="btn primary" id="save" type="button">See the effect on my room →</button></div>
         <div id="notes"></div></div>
       <div class="card"><h2>Results by octave band</h2><div id="table"></div></div>
-      <div class="card no-print"><h2>Add to project document</h2>
+      <div class="card no-print"><h2>Build it: add to my project</h2>
         <div class="field full"><label for="pj-label">Name</label><div class="input-wrap"><input id="pj-label" type="text" maxlength="80" placeholder="For example: Office clouds"></div></div>
-        <div class="btn-row"><button class="btn primary" id="pj-add" type="button">Add to project</button></div>
+        <div class="btn-row"><button class="btn primary" id="pj-add" type="button">Add to my project</button></div>
         <div class="derived" id="pjMsg" role="status"></div>
       </div>
     </div>
@@ -39,11 +41,11 @@
   <section class="doc">
     <h2>How to use</h2>
     <ol>
-      <li>Select the type: horizontal cloud, tilted cloud or vertical baffle.</li>
-      <li>Type the size and thickness of one panel, and the flow resistivity of the material.</li>
+      <li>Select how the panel hangs: flat, tilted or upright.</li>
+      <li>Type the size and thickness of one panel, and select the wool type.</li>
       <li>For a cloud, type the distance from the ceiling to the top of the panel. For a tilted cloud, type the tilt angle. This is the distance at the high edge.</li>
-      <li>Type the quantity.</li>
-      <li>Read the equivalent absorption area per object and in total. Use the total in the <a href="reverberation.html">reverberation calculator</a>.</li>
+      <li>Type how many panels you want.</li>
+      <li>Read the equivalent absorption area per object and in total. To see the effect on your room, click "See the effect on my room".</li>
     </ol>
 
     <h2>Description</h2>
@@ -86,27 +88,27 @@ const OCT = { 125: [100, 125, 160], 250: [200, 250, 315], 500: [400, 500, 630], 
 let last = null;
 
 const form = UI.form($('form'), [
-  { group: 'Type' },
-  { id: 'mode', label: 'Type', type: 'select', value: 'cloud', options: [
-    { value: 'cloud', label: 'Horizontal cloud' }, { value: 'tilted', label: 'Tilted cloud' }, { value: 'baffle', label: 'Vertical baffle' }] },
+  { group: 'How does it hang?' },
+  { id: 'mode', label: 'Type', type: 'tiles', value: 'cloud', options: [
+    { value: 'cloud', label: 'Flat cloud', desc: 'Parallel to the ceiling' }, { value: 'tilted', label: 'Tilted cloud', desc: 'One edge is lower' }, { value: 'baffle', label: 'Upright baffle', desc: 'Hangs like a curtain' }] },
   { group: 'Panel' },
   { id: 'L', label: 'Length', unit: 'mm', value: 1200, min: 100, max: 10000, help: 'For a tilted cloud: the length in the direction of the tilt. For a baffle: the height.' },
   { id: 'W', label: 'Width', unit: 'mm', value: 1200, min: 100, max: 10000 },
-  { id: 't', label: 'Thickness', unit: 'mm', value: 50, min: 5, max: 500 },
-  { id: 'sigma', label: 'Flow resistivity σ', unit: 'Pa·s/m²', value: 10000, min: 100, max: 1000000, exclusiveMin: true },
-  { id: 'model', label: 'Porous model', type: 'select', value: 'db', options: [{ value: 'db', label: 'Delany & Bazley (1970)' }, { value: 'miki', label: 'Miki (1990)' }] },
-  { id: 'fabR', label: 'Fabric cover, flow resistance', unit: 'Pa·s/m', value: 0, min: 0, max: 5000, help: 'Type 0 if the panel has no fabric. The fabric covers both faces.' },
+  { id: 't', label: 'Thickness', unit: 'mm', value: 50, min: 5, max: 500, slider: [20, 200, 5] },
+  AbsorberPage.sigmaField(10000),
+  { id: 'model', label: 'Porous model', type: 'select', advanced: true, value: 'miki', options: [{ value: 'miki', label: 'Miki (1990)' }, { value: 'db', label: 'Delany & Bazley (1970)' }] },
+  { id: 'fabR', label: 'Fabric cover, flow resistance', unit: 'Pa·s/m', value: 0, min: 0, max: 5000, advanced: true, help: 'Type 0 if the panel has no fabric. The fabric covers both faces.' },
   { group: 'Position' },
-  { id: 'dHigh', label: 'Ceiling to top of panel', unit: 'mm', value: 300, min: 0, max: 10000, help: 'For a tilted cloud: at the high edge.' },
-  { id: 'tilt', label: 'Tilt angle', unit: '°', value: 15, min: 0, max: 60, showIf: (v) => v.mode === 'tilted' },
-  { id: 'qty', label: 'Quantity', unit: 'pcs', value: 6, min: 1, max: 10000 },
-  { id: 'use', label: 'Model for totals', type: 'select', value: 'A', options: [{ value: 'A', label: 'Model A (ceiling behind)' }, { value: 'B', label: 'Model B (free, both faces)' }], showIf: (v) => v.mode !== 'baffle' },
+  { id: 'dHigh', label: 'Ceiling to top of panel', unit: 'mm', value: 300, min: 0, max: 10000, slider: [0, 1000, 10], help: 'For a tilted cloud: at the high edge.' },
+  { id: 'tilt', label: 'Tilt angle', unit: '°', value: 15, min: 0, max: 60, slider: [0, 60, 1], showIf: (v) => v.mode === 'tilted' },
+  { id: 'qty', label: 'How many panels', unit: 'pcs', value: 6, min: 1, max: 10000, slider: [1, 40, 1] },
+  { id: 'use', label: 'Model for totals', advanced: true, type: 'select', value: 'A', options: [{ value: 'A', label: 'Model A (ceiling behind)' }, { value: 'B', label: 'Model B (free, both faces)' }], showIf: (v) => v.mode !== 'baffle' },
   { group: 'Air' },
   { id: 'temp', label: 'Air temperature', unit: '°C', value: 20, min: -20, max: 50 },
 ], compute);
 
 function compute(v, ok) {
-  if (!ok) { UI.notes($('notes'), [{ level: 'error', text: 'One or more inputs are not correct. Correct the inputs that show in red.' }]); return; }
+  if (!ok) { UI.notes($('notes'), [{ level: 'error', text: 'Look for the red message next to a value, and change that value.' }]); return; }
   const a = AC.air(v.temp);
   const baffle = v.mode === 'baffle';
   const tilt = v.mode === 'tilted' ? v.tilt : 0;
@@ -116,7 +118,7 @@ function compute(v, ok) {
   const freeLayers = fab ? [{ type: 'sheet', sheet: fab }, por, { type: 'sheet', sheet: fab }] : [por];
   const M = tilt > 0 ? 8 : 1;
   const gaps = Array.from({ length: M }, (_, i) => (v.dHigh + ((i + 0.5) / M) * v.L * Math.sin((tilt * Math.PI) / 180)) / 1000);
-  const inc = { mode: 'diffuse' };
+  const inc = { mode: 'diffuse', steps: 45 };
   const alphaA = (f) => {
     if (baffle) return NaN;
     let s = 0;
@@ -155,6 +157,7 @@ function compute(v, ok) {
     { label: `A per ${baffle ? 'baffle' : 'cloud'}, model B (500–1k)`, value: UI.fmt(mid((o) => 2 * S * oct[o].aB), 2) + ' m²' },
     { label: `Total, ${v.qty} pcs (500–1k)`, value: UI.fmt(mid(objA) * v.qty, 1) + ' m²', sub: 'model ' + use },
   ]);
+  UI.setSummary(`${v.qty} panels: ${UI.fmt(mid(objA) * v.qty, 1)} m² of absorption`);
   const series = [];
   if (!baffle) series.push({ name: 'Model A: ceiling behind (one face)', points: cA });
   series.push({ name: 'Model B: free, both faces', points: cB, dash: !baffle });
@@ -191,7 +194,7 @@ $('save').addEventListener('click', () => {
   const objectArea = {};
   for (const o of Object.keys(OCT)) objectArea[o] = last.objA(o) * last.v.qty;
   try { localStorage.setItem('ac-last-panel', JSON.stringify({ name: `${last.v.qty} × ${last.baffle ? 'baffle' : 'cloud'} (model ${last.use})`, objectArea, saved: new Date().toISOString() })); } catch (_) {}
-  $('saveMsg').innerHTML = 'Saved. Open the <a href="reverberation.html">reverberation</a> page and click "Load last panel result". The total area is added as extra absorption.';
+  location.href = 'reverberation.html#use=last';
 });
 $('pj-add').addEventListener('click', () => {
   if (!last) return;
