@@ -26,8 +26,22 @@
     container.innerHTML = '';
     container.classList.add('vis');
     const s = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': label });
+    s.style.setProperty('--vis-scale', w / 560); // same text size on screen for all drawing widths
     container.append(s);
     return s;
+  }
+  /** Title and note as normal text below the drawing: they wrap, and they do not shrink with the drawing. */
+  function caption(container, title, note) {
+    if (!title && !note) return;
+    const p = document.createElement('p');
+    p.className = 'vis-caption';
+    if (title) {
+      const b = document.createElement('b');
+      b.textContent = title + (note ? '. ' : '');
+      p.append(b);
+    }
+    if (note) p.append(note);
+    container.append(p);
   }
   const fmtMm = (x) => (x >= 100 ? Math.round(x) : +x.toFixed(x < 10 ? 1 : 0)) + ' mm';
 
@@ -77,6 +91,7 @@
     svgEl('rect', { x: x0, y: y0, width: W, height: H }, clip);
     const face = svgEl('g', { 'clip-path': `url(#${id}c)` }, svg);
     let note = spec.note || '';
+    const addNote = (s) => (note = note ? note.replace(/\.?$/, '. ') + s : s);
 
     if (spec.face === 'slats' && spec.slots) {
       svgEl('rect', { x: x0, y: y0, width: W, height: H, fill: '#1f2328' }, face);
@@ -111,8 +126,9 @@
       } else {
         // Too many holes to draw one by one: show the open area as a tone and add a detail view.
         svgEl('rect', { x: x0, y: y0, width: W, height: H, fill: holeFill, opacity: Math.min(0.55, AC.holeOpenArea(r, D, pattern) * 4) }, face);
-        note = (note ? note + ' ' : '') + `${L.total.toLocaleString('en-GB')} holes per panel. See the enlarged detail.`;
+        addNote(`${L.total.toLocaleString('en-GB')} holes per panel: see the enlarged detail.`);
       }
+      addNote(`Holes Ø${+(2 * r).toFixed(2)} mm, ${+D.toFixed(2)} mm from centre to centre.`);
       // Detail circle (magnified)
       const R = 56;
       const cx = VW - R - 8;
@@ -129,8 +145,7 @@
           svgEl('circle', { cx: cx + (i * D + off) * mag, cy: cy + j * rowP * mag, r: r * mag, fill: holeFill }, dg);
         }
       svgEl('circle', { cx, cy, r: R, fill: 'none', stroke: 'var(--text)', 'stroke-width': 1.5 }, svg);
-      text(svg, cx, cy + R + 17, `Detail ×${(mag / sc).toFixed(mag / sc < 10 ? 1 : 0)}`, { 'text-anchor': 'middle' });
-      text(svg, cx, cy + R + 36, `Ø${+(2 * r).toFixed(2)} @ ${+D.toFixed(1)} mm`, { 'text-anchor': 'middle' });
+      text(svg, cx, cy + R + 22, `Detail ×${(mag / sc).toFixed(mag / sc < 10 ? 1 : 0)}`, { 'text-anchor': 'middle' });
     }
     if (spec.face === 'slots' && spec.slots) {
       const L = AC.slotLayout({ W: spec.w / 1000, H: spec.h / 1000, pitch: spec.slots.pitch / 1000, w: spec.slots.w / 1000 });
@@ -146,20 +161,19 @@
     svgEl('line', { x1: x0, y1: dimY, x2: x0 + W, y2: dimY, class: 'vis-dim' }, svg);
     svgEl('line', { x1: x0, y1: dimY - 5, x2: x0, y2: dimY + 5, class: 'vis-dim' }, svg);
     svgEl('line', { x1: x0 + W, y1: dimY - 5, x2: x0 + W, y2: dimY + 5, class: 'vis-dim' }, svg);
-    text(svg, x0 + W / 2, dimY + 15, fmtMm(spec.w), { 'text-anchor': 'middle' });
+    text(svg, x0 + W / 2, dimY + 21, fmtMm(spec.w), { 'text-anchor': 'middle' });
     const dimX = x0 - 18;
     svgEl('line', { x1: dimX, y1: y0, x2: dimX, y2: y0 + H, class: 'vis-dim' }, svg);
     svgEl('line', { x1: dimX - 5, y1: y0, x2: dimX + 5, y2: y0, class: 'vis-dim' }, svg);
     svgEl('line', { x1: dimX - 5, y1: y0 + H, x2: dimX + 5, y2: y0 + H, class: 'vis-dim' }, svg);
     text(svg, dimX - 6, y0 + H / 2, fmtMm(spec.h), { 'text-anchor': 'middle', transform: `rotate(-90 ${dimX - 6} ${y0 + H / 2})` });
-    if (spec.depth > 0) text(svg, x0 + W + dx, y0 - dy - 5, 'depth ' + fmtMm(spec.depth), { 'text-anchor': 'end' });
-    if (spec.title) text(svg, 8, 16, spec.title, { class: 'vis-title' });
-    let needH = Math.max(dimY + 26, hasDetail ? y0 + 2 * 56 + 56 : 0);
-    if (note) {
-      text(svg, x0, needH + 6, note, { class: 'vis-text vis-note' });
-      needH += 16;
+    if (spec.depth > 0) {
+      const narrow = W + dx < 180; // a narrow panel: start at its left edge
+      text(svg, narrow ? x0 : x0 + W + dx, y0 - dy - 5, 'depth ' + fmtMm(spec.depth), { 'text-anchor': narrow ? 'start' : 'end' });
     }
+    const needH = Math.max(dimY + 30, hasDetail ? y0 + 2 * 56 + 42 : 0);
     svg.setAttribute('viewBox', `0 0 ${VW} ${Math.min(VH, needH)}`);
+    caption(container, spec.title, note);
   }
 
   /**
@@ -174,7 +188,7 @@
     const id = 'v' + ++uid;
     const mk = svgEl('marker', { id: id + 'a', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
     svgEl('path', { d: 'M0,0 L10,5 L0,10 z', fill: 'var(--accent)' }, mk);
-    const ceilY = 40;
+    const ceilY = 46;
     svgEl('rect', { x: 20, y: ceilY - 16, width: VW - 40, height: 16, fill: 'var(--panel)' }, svg);
     text(svg, 26, ceilY - 21, 'Ceiling');
     const [cf, , cs] = MATERIALS.fabric;
@@ -191,13 +205,14 @@
         const x1 = VW / 2 + s * 170;
         svgEl('line', { x1, y1: by + 40, x2: VW / 2 + s * 18, y2: by + 30 + (spec.L * sc) / 3, stroke: 'var(--accent)', 'stroke-width': 2, 'marker-end': `url(#${id}a)` }, svg);
       }
-      text(svg, VW / 2, VH - 12, 'Sound reaches both faces of a baffle.', { 'text-anchor': 'middle' });
+      svg.setAttribute('viewBox', `0 0 ${VW} ${VH - 30}`);
+      caption(container, '', 'Sound reaches both faces of a baffle.');
       return;
     }
     const phi = ((spec.tilt || 0) * Math.PI) / 180;
     const totalDrop = spec.dHigh + spec.L * Math.sin(phi) + spec.t * Math.cos(phi);
-    const sc = Math.min((VW - 160) / (spec.L * Math.cos(phi) + 1), 200 / (totalDrop + 1));
-    const ax = 90;
+    const sc = Math.min((VW - 215) / (spec.L * Math.cos(phi) + 1), 200 / (totalDrop + 1));
+    const ax = 110;
     const ay = ceilY + spec.dHigh * sc; // high edge, top surface
     const ux = Math.cos(phi);
     const uy = Math.sin(phi);
@@ -218,7 +233,8 @@
     if (phi > 0) {
       svgEl('line', { x1: lx + 6, y1: ceilY, x2: lx + 6, y2: ly, class: 'vis-dim' }, svg);
       text(svg, lx + 12, (ceilY + ly) / 2 + 4, fmtMm(spec.dHigh + spec.L * Math.sin(phi)));
-      text(svg, hx + 20, hy - 6, `${spec.tilt}°`);
+      const [tx, ty] = P(0.1 * spec.L, 0);
+      text(svg, tx + 8, ty - 4, `${spec.tilt}°`); // beside the cable
     }
     // reflection of a vertical ray
     const [mx, my] = P(spec.L / 2, spec.t);
@@ -231,9 +247,12 @@
     const rX = dX - 2 * dot * nx;
     const rY = dY - 2 * dot * ny;
     svgEl('line', { x1: mx, y1: my, x2: mx + rX * inLen, y2: my + rY * inLen, stroke: 'var(--series-2)', 'stroke-width': 2, 'stroke-dasharray': '6 4' }, svg);
-    text(svg, mx - 8, my + inLen, 'sound from below', { 'text-anchor': 'end' });
-    text(svg, mx + rX * inLen + (rX < 0 ? -6 : 6), my + rY * inLen + 4, phi > 0 ? `reflection, ${(2 * spec.tilt).toFixed(0)}° from vertical` : 'reflection', { 'text-anchor': rX < 0 ? 'end' : 'start' });
-    text(svg, 20, VH - 10, `Panel length ${fmtMm(spec.L)}, plan length ${fmtMm(spec.L * Math.cos(phi))}, thickness ${fmtMm(spec.t)}`);
+    // The reflection of a tilted cloud goes to the left: put the other label on the right.
+    const left = rX < -1e-9;
+    text(svg, mx + (left ? 8 : -8), my + inLen, 'sound from below', { 'text-anchor': left ? 'start' : 'end' });
+    text(svg, left ? Math.max(mx + rX * inLen - 6, 118) : mx + 8, my + rY * inLen + (left && rY < 0.4 ? 26 : 4), 'reflection', { 'text-anchor': left ? 'end' : 'start' });
+    svg.setAttribute('viewBox', `0 0 ${VW} ${Math.max(my + inLen, ly) + 16}`);
+    caption(container, '', `Panel length ${fmtMm(spec.L)}, ${phi > 0 ? `length seen from above ${fmtMm(spec.L * Math.cos(phi))}, ` : ''}thickness ${fmtMm(spec.t)}.` + (phi > 0 ? ` The reflection goes ${+(2 * spec.tilt).toFixed(1)}° from vertical.` : ''));
   }
 
   /**
@@ -270,8 +289,8 @@
       poly([pr(x + w, y, 0), pr(x + w, y + l, 0), pr(x + w, y + l, h), pr(x + w, y, h)], cs); // right
       poly([pr(x, y, 0), pr(x + w, y, 0), pr(x + w, y, h), pr(x, y, h)], c.front || cf); // front
     }
-    if (spec.title) text(svg, 20, 18, spec.title, { class: 'vis-title' });
-    if (spec.note) text(svg, 20, VH - 12, spec.note, { class: 'vis-text vis-note' });
+    svg.setAttribute('viewBox', `0 0 ${VW} ${VH - 34}`);
+    caption(container, spec.title, spec.note);
   }
 
   /** Polar plot (−90° … +90°) of levels in dB re maximum. series: [{name, points:[{deg, db}], dash}] */
@@ -344,13 +363,13 @@
     svgEl('rect', { x: cx - nw / 2, y: top, width: nw, height: nl, fill: 'var(--accent)', opacity: 0.35 }, svg);
     // labels with leader lines
     svgEl('line', { x1: cx + nw / 2 + wall, y1: top + nl / 2, x2: cx + 70, y2: 40, class: 'vis-dim' }, svg);
-    text(svg, cx + 74, 38, `Neck Ø${+(2000 * spec.a).toFixed(1)} mm`);
+    text(svg, cx + 74, 30, `Neck Ø${+(2000 * spec.a).toFixed(1)} mm`);
     text(svg, cx + 74, 52, `length ${+(1000 * spec.L).toFixed(1)} mm`);
     svgEl('line', { x1: cx - nw / 2, y1: top + nl / 2, x2: cx - 70, y2: 40, class: 'vis-dim' }, svg);
-    text(svg, cx - 74, 38, 'Air in the neck', { 'text-anchor': 'end' });
+    text(svg, cx - 74, 30, 'Air in the neck', { 'text-anchor': 'end' });
     text(svg, cx - 74, 52, '(mass)', { 'text-anchor': 'end' });
-    text(svg, cx, by + bw / 2 - 4, `Volume ${+(spec.V * 1000).toFixed(2)} litres`, { 'text-anchor': 'middle' });
-    text(svg, cx, by + bw / 2 + 12, '(air spring)', { 'text-anchor': 'middle' });
+    text(svg, cx, by + bw / 2 - 6, `Volume ${+(spec.V * 1000).toFixed(2)} litres`, { 'text-anchor': 'middle' });
+    text(svg, cx, by + bw / 2 + 15, '(air spring)', { 'text-anchor': 'middle' });
     svg.setAttribute('viewBox', `0 0 ${VW} ${Math.max(by + bw + wall + 12, 140)}`);
   }
 

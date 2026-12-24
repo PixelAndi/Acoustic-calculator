@@ -354,9 +354,10 @@ ul.checklist .box { flex: none; width: 0.95rem; height: 0.95rem; border: 1.5px s
 
 /* Drawings */
 .vis svg { width: 100%; height: auto; display: block; }
-.vis-text { fill: var(--muted); font-size: 11.5px; font-family: system-ui, sans-serif; }
-.vis-title { fill: var(--text); font-size: 13px; font-weight: 600; }
-.vis-note { font-style: italic; }
+.vis-text { fill: var(--muted); font-size: calc(12.5px * var(--vis-scale, 1)); font-family: system-ui, sans-serif; }
+.vis-caption { margin: 0.4rem 0 0; font-size: 0.88rem; line-height: 1.4; color: var(--muted); }
+.vis-caption b { color: var(--text); }
+.gallery .card .vis-caption { margin: 0.2rem 0.4rem 0.3rem; font-size: 0.85rem; }
 .vis-dim { stroke: var(--muted); stroke-width: 1; }
 .vis-grid { stroke: var(--grid); stroke-width: 1; fill: none; }
 .panel-view { max-width: 620px; margin: 0 auto; }
@@ -394,8 +395,7 @@ ul.checklist .box { flex: none; width: 0.95rem; height: 0.95rem; border: 1.5px s
   .doc-input { min-height: 44px; }
 
   /* Drawings keep a fixed view box: larger text so it stays readable when scaled down */
-  .vis-text { font-size: 17px; }
-  .vis-title { font-size: 19px; }
+  .vis-text, .gallery .vis-text { font-size: calc(19px * var(--vis-scale, 1)); }
   .diagram text { font-size: 13px; }
   .interactions svg text { font-size: 13px; }
 
@@ -552,8 +552,7 @@ details.advanced > summary { padding: 0.7rem 0; font-weight: 600; color: var(--a
 .verdict.warn { border-color: var(--warn-border); }
 .verdict.info { border-color: var(--muted); }
 .top-result { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: center; }
-.top-result .panel-view .vis-text { font-size: 17px; }
-.top-result .panel-view .vis-title { font-size: 19px; }
+.top-result .panel-view .vis-text, .gallery .vis-text { font-size: calc(19px * var(--vis-scale, 1)); }
 .meters { display: grid; gap: 0.7rem; }
 .meter-head { display: flex; justify-content: space-between; gap: 0.6rem; }
 .meter-track { height: 12px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin: 0.2rem 0; }
@@ -593,7 +592,7 @@ details.advanced > summary { padding: 0.7rem 0; font-weight: 600; color: var(--a
 .sol-qty { font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
 .sol-name { font-weight: 600; }
 .sol-facts { font-size: 0.86rem; color: var(--muted); }
-.thumb text, .thumb .vis-dim { display: none; }
+.thumb text, .thumb .vis-dim, .thumb .vis-caption { display: none; }
 .thumb svg { width: 100%; height: auto; }
 .place-list li { margin-bottom: 0.4rem; }
 tr.chosen > * { background: var(--accent-soft); }
@@ -631,6 +630,13 @@ details.more-notes { margin-top: 0.6rem; font-size: 0.92rem; }
 }
 @media (max-width: 760px) { .top-result { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .solutions { grid-template-columns: 1fr; } }
+@media (max-width: 380px) {
+  .vis-text, .gallery .vis-text, .top-result .panel-view .vis-text { font-size: calc(22px * var(--vis-scale, 1)); }
+  .site-header .inner { column-gap: 0.4rem; padding-left: 10px; padding-right: 10px; }
+  .theme-toggle { padding: 0.3rem 0.45rem; font-size: 0.8rem; }
+  .nav-toggle { min-width: 3.6rem; padding: 0.3rem 0.5rem; }
+  .brand { font-size: 0.88rem; }
+}
 @media (max-width: 340px) { .tiles { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
