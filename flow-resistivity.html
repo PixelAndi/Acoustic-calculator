@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flow Resistivity Calculator</title>
+<title>Wool data (Flow resistivity) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the airflow resistivity of a porous absorber from a measurement or estimate it from fibre diameter and porosity.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
 </head>
 <body>
 <main>
-  <h1>Flow resistivity</h1>
-  <p class="lead">Flow resistivity (σ) is the most important property of a porous absorber. Use this tool to calculate σ from a measurement, or to estimate σ from the fibre diameter and the porosity.</p>
+  <h1>Wool data <small>Flow resistivity</small></h1>
+  <p class="lead">How easily air goes through wool decides how well it absorbs. Data sheets often give this value. If yours does not, estimate it here.</p>
 
   <div class="calc">
-    <div class="card"><h2>Inputs</h2><div id="form"></div></div>
+    <div class="card"><h2>Your values</h2><div id="form"></div></div>
     <div>
-      <div class="card"><h2>Results</h2><div id="kpis"></div><div id="table"></div><div id="notes"></div>
+      <div class="card"><h2>Result</h2><div id="kpis"></div><div id="table"></div><div id="notes"></div>
         <div class="btn-row"><button class="btn primary" id="use" type="button">Use in porous absorber calculator</button></div>
       </div>
     </div>
@@ -92,7 +94,7 @@ UI.form(document.getElementById('form'), [
   { id: 'temp', label: 'Air temperature', unit: '°C', value: 20, min: -20, max: 50, showIf: (v) => v.method === 'fibre' },
 ], (v, ok) => {
   T.innerHTML = '';
-  if (!ok) { UI.notes(N, [{ level: 'error', text: 'One or more inputs are not correct. Correct the inputs that show in red.' }]); return; }
+  if (!ok) { UI.notes(N, [{ level: 'error', text: 'Look for the red message next to a value, and change that value.' }]); return; }
   const n = [];
   if (v.method === 'meas') {
     const s = AC.flowResistivityFromMeasurement({ dp: v.dp, U: v.U / 1000, d: v.d / 1000 });

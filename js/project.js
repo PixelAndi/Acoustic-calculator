@@ -516,9 +516,9 @@
         el(
           'section',
           { class: 'doc-section' },
-          el('h2', {}, 'No designs'),
-          el('p', {}, 'The project has no designs. Open a panel calculator, make a design, and click "Add to project".'),
-          el('p', {}, el('a', { href: 'perforated.html' }, 'Perforated'), ' · ', el('a', { href: 'slotted.html' }, 'Slotted'), ' · ', el('a', { href: 'porous.html' }, 'Porous'), ' · ', el('a', { href: 'microperforated.html' }, 'Microperforated'), ' · ', el('a', { href: 'membrane.html' }, 'Membrane'))
+          el('h2', {}, 'Your project is empty'),
+          el('p', {}, 'Nothing is saved yet. Start with your room, or design a panel and click "Add to my project".'),
+          el('p', { class: 'btn-row' }, el('a', { class: 'btn primary', href: 'advisor.html' }, 'Fix my room'), el('a', { class: 'btn', href: 'panels.html' }, 'Choose a panel to build'))
         )
       );
       return;

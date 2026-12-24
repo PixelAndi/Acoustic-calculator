@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Membrane Absorber Calculator</title>
+<title>Bass panels (Membrane absorber) – Acoustic Calculator</title>
 <meta name="description" content="Calculate the sound absorption and resonance frequency of a membrane (panel) absorber: a limp sheet in front of an air cavity.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
@@ -15,8 +17,8 @@
 </head>
 <body>
 <main>
-  <h1>Membrane (panel) absorber</h1>
-  <p class="lead">This calculator gives the sound absorption of a sheet without holes in front of a cavity. The sheet can be plywood, MDF, plasterboard, vinyl or a foil. This absorber is used for low frequencies.</p>
+  <h1>Bass panels <small>Membrane absorber</small></h1>
+  <p class="lead">A closed thin board on an airtight frame. The board moves and absorbs bass, which normal wool panels cannot do.</p>
 
   <div id="calc"></div>
 
@@ -62,8 +64,9 @@ AbsorberPage.init(document.getElementById('calc'), {
   cavityOption: true,
   fields: [
     { group: 'Sheet' },
-    { id: 'rhoS', label: 'Sheet density', unit: 'kg/m³', value: 700, min: 1, max: 20000, help: 'Approximate values: plywood 500–700, MDF 650–800, plasterboard 700–900.' },
-    { id: 'ts', label: 'Sheet thickness', unit: 'mm', value: 6, min: 0.01, max: 100 },
+    { id: 'rhoS', label: 'Sheet density', unit: 'kg/m³', value: 700, min: 1, max: 20000,
+      quick: [{ label: 'Plywood', value: 600 }, { label: 'MDF', value: 700 }, { label: 'Plasterboard', value: 800 }], help: 'Approximate values. Weigh a piece of your board for a better value.' },
+    { id: 'ts', label: 'Sheet thickness', unit: 'mm', value: 6, min: 0.01, max: 100, slider: [1, 25, 0.5] },
     ...AbsorberPage.cavityFields.map((f) => (f.id === 'depth' ? { ...f, value: 100 } : f)),
   ],
   visual(v, b) {

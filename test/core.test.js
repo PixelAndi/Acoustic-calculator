@@ -528,3 +528,12 @@ test('target RT: DIN 18041 group B (A/V) and ANSI S12.60', () => {
   assert.equal(AC.targetRT('classroomUS', 400).T, 0.7);
   assert.ok(AC.targetRT('classroomUS', 600).outOfRange);
 });
+
+test('quick wool values (light, medium, dense) follow the Bies & Hansen estimate within 5 %', () => {
+  // Same constants as the flow resistivity page: glass fibre 2 500 kg/m³, 7 µm, air at 20 °C.
+  const eta = AC.air(20).eta;
+  for (const [density, sigma] of [[17, 5000], [27, 10000], [49, 25000]]) {
+    const est = AC.biesHansen({ densityRatio: density / 2500, d: 7e-6, eta });
+    assert.ok(Math.abs(est / sigma - 1) < 0.05, `${density} kg/m³: ${est.toFixed(0)} vs ${sigma}`);
+  }
+});

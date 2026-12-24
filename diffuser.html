@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diffuser Calculator</title>
+<title>Diffusers (QRD, PRD and skyline) – Acoustic Calculator</title>
 <meta name="description" content="Design quadratic residue (QRD), primitive root (PRD) and 2D skyline diffusers: well depths, frequency limits, scattering polar plot and diffusion coefficient.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
 </head>
 <body>
 <main>
-  <h1>Diffusers: QRD, PRD and skyline</h1>
-  <p class="lead">This calculator designs Schroeder diffusers. It gives the well depths (or block heights), the useful frequency range, the scattering pattern and the diffusion coefficient.</p>
+  <h1>Diffusers <small>QRD, PRD and skyline</small></h1>
+  <p class="lead">A diffuser does not remove sound. It spreads it, so the room stays lively without strong echoes. Get the sizes to build one.</p>
 
   <div class="calc">
-    <div class="card"><h2>Inputs</h2><div id="form"></div>
-      <div class="btn-row"><button class="btn" id="link" type="button">Copy link to these inputs</button></div>
+    <div class="card"><h2>Your values</h2><div id="form"></div>
+      <div class="btn-row"><button class="btn" id="link" type="button">Copy a link to this design</button></div>
     </div>
     <div>
       <div class="card"><h2>What it looks like</h2><div id="view" class="panel-view"></div></div>
@@ -29,10 +31,10 @@
       <div class="card"><h2>Normalised diffusion coefficient</h2><div id="chart"></div>
         <div class="btn-row"><button class="btn" id="csv" type="button">Download CSV</button></div></div>
       <div class="card"><h2 id="depthTitle">Well depths</h2><div id="table"></div></div>
-      <div class="card no-print"><h2>Add to project document</h2>
+      <div class="card no-print"><h2>Build it: add to my project</h2>
         <div class="field full"><label for="pj-label">Name</label><div class="input-wrap"><input id="pj-label" type="text" maxlength="80" placeholder="For example: Rear wall diffusers"></div></div>
         <div class="field"><label for="pj-q">Quantity</label><div class="input-wrap has-unit"><input id="pj-q" type="number" min="1" step="1" value="1"><span class="unit">pcs</span></div></div>
-        <div class="btn-row"><button class="btn primary" id="pj-add" type="button">Add to project</button></div>
+        <div class="btn-row"><button class="btn primary" id="pj-add" type="button">Add to my project</button></div>
         <div class="derived" id="pjMsg" role="status"></div>
       </div>
     </div>
@@ -93,18 +95,18 @@ UI.form($('form'), [
     { value: 'qrd', label: 'QRD – quadratic residue (1D)' }, { value: 'prd', label: 'PRD – primitive root (1D)' }, { value: 'sky', label: 'Skyline – 2D blocks' }] },
   { id: 'N', label: 'Prime number N', type: 'select', value: '7', options: [5, 7, 11, 13, 17, 19, 23].map((n) => ({ value: String(n), label: String(n) })) },
   { group: 'Design' },
-  { id: 'f0', label: 'Design frequency f₀', unit: 'Hz', value: 500, min: 50, max: 5000 },
-  { id: 'w', label: 'Well (or block) width', unit: 'mm', value: 50, min: 5, max: 500 },
+  { id: 'f0', label: 'Works from (design frequency f₀)', unit: 'Hz', value: 500, min: 50, max: 5000, slider: [200, 2000, 10] },
+  { id: 'w', label: 'Well (or block) width', unit: 'mm', value: 50, min: 5, max: 500, slider: [20, 150, 1] },
   { id: 'tf', label: 'Fin thickness', unit: 'mm', value: 3, min: 0, max: 50, showIf: (v) => v.type !== 'sky' },
   { id: 'L', label: 'Diffuser height (length of wells)', unit: 'mm', value: 600, min: 50, max: 5000, showIf: (v) => v.type !== 'sky' },
   { id: 'periods', label: 'Number of periods side by side', unit: 'pcs', value: 3, min: 1, max: 20 },
-  { group: 'Analysis' },
+  { group: 'Analysis', advanced: true },
   { id: 'fa', label: 'Analysis frequency (polar plot)', unit: 'Hz', value: 1000, min: 50, max: 10000 },
   { id: 'temp', label: 'Air temperature', unit: '°C', value: 20, min: -20, max: 50 },
 ], compute);
 
 function compute(v, ok) {
-  if (!ok) { UI.notes($('notes'), [{ level: 'error', text: 'One or more inputs are not correct. Correct the inputs that show in red.' }]); return; }
+  if (!ok) { UI.notes($('notes'), [{ level: 'error', text: 'Look for the red message next to a value, and change that value.' }]); return; }
   if (!Number.isInteger(v.periods)) { UI.notes($('notes'), [{ level: 'error', text: 'Type a whole number of periods.' }]); return; }
   const a = AC.air(v.temp);
   const N = Number(v.N);

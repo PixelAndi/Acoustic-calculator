@@ -22,23 +22,22 @@
       ? []
       : [
           { group: 'Panel size' },
-          { id: 'pw', label: 'Panel width', unit: 'mm', value: opts.defaultW || 1200, min: 50, max: 10000, help: 'For the drawing, the quantities and the project. The calculation is for a large area.' },
-          { id: 'ph', label: 'Panel height', unit: 'mm', value: opts.defaultH || 600, min: 50, max: 10000 },
+          { id: 'pw', label: 'Panel width', unit: 'mm', value: opts.defaultW || 1200, min: 50, max: 10000 },
+          { id: 'ph', label: 'Panel height', unit: 'mm', value: opts.defaultH || 600, min: 50, max: 10000, help: 'For the drawing and your shopping list. It does not change the curve.' },
         ]),
-    { group: 'Sound field' },
+    { group: 'Sound', advanced: true },
     {
       id: 'incidence',
       label: 'Incident sound',
       type: 'select',
-      value: 'normal',
+      value: 'diffuse',
       options: [
-        { value: 'normal', label: 'Normal (0°)' },
+        { value: 'diffuse', label: 'All directions (diffuse)' },
+        { value: 'normal', label: 'Straight on (normal, 0°)' },
         { value: 'angle', label: 'One angle' },
-        { value: 'diffuse', label: 'Diffuse (random)' },
       ],
-      help: 'Diffuse is closest to a room. Normal is the same as an impedance-tube test.',
     },
-    { id: 'angle', label: 'Angle from normal', unit: '°', value: 45, min: 0, max: 89, showIf: (v) => v.incidence === 'angle' },
+    { id: 'angle', label: 'Angle from straight on', unit: '°', value: 45, min: 0, max: 89, showIf: (v) => v.incidence === 'angle' },
     ...(opts.cavityOption
       ? [
           {
@@ -60,19 +59,24 @@
     const inputs = el('div', { class: 'card' });
     const diag = el('div', { class: 'diagram' });
     const derived = el('div', { class: 'derived' });
-    inputs.append(el('h2', {}, 'Inputs'), diag, derived);
     const formBox = el('div');
-    inputs.append(formBox);
-    const linkBtn = el('button', { class: 'btn', type: 'button' }, 'Copy link to these inputs');
+    inputs.append(
+      el('h2', {}, 'Your design'),
+      diag,
+      formBox,
+      el('details', { class: 'advanced' }, el('summary', {}, 'Calculated values'), derived)
+    );
+    const linkBtn = el('button', { class: 'btn', type: 'button' }, 'Copy a link to this design');
     UI.copyLink(linkBtn);
-    inputs.append(el('div', { class: 'btn-row' }, linkBtn));
 
+    const verdictBox = el('div', { 'aria-live': 'polite' });
+    const meterBox = el('div');
     const kpiBox = el('div');
     const chartBox = el('div');
-    const pinBtn = el('button', { class: 'btn', type: 'button' }, 'Keep curve for comparison');
-    const clearBtn = el('button', { class: 'btn', type: 'button' }, 'Clear kept curves');
-    const csvBtn = el('button', { class: 'btn', type: 'button' }, 'Download CSV');
-    const sendBtn = el('button', { class: 'btn primary', type: 'button' }, 'Save result for other pages');
+    const pinBtn = el('button', { class: 'btn', type: 'button' }, 'Compare: keep this curve');
+    const clearBtn = el('button', { class: 'btn', type: 'button', hidden: true }, 'Remove kept curves');
+    const csvBtn = el('button', { class: 'btn', type: 'button' }, 'Download the numbers (CSV)');
+    const roomBtn = el('button', { class: 'btn primary', type: 'button' }, 'Try this panel in my room →');
     const saveMsg = el('div', { class: 'derived', role: 'status' });
     const notesBox = el('div');
     const bandBox = el('div');
@@ -99,39 +103,45 @@
     // ---- "Add to project" card ----
     const pjLabel = el('input', { type: 'text', id: 'pj-label', maxlength: '80', placeholder: 'For example: Rear wall panels' });
     const pjQ = el('input', { type: 'number', id: 'pj-q', min: '1', step: '1', value: '1', inputmode: 'numeric' });
-    const pjBtn = el('button', { class: 'btn primary', type: 'button' }, 'Add to project');
+    const pjBtn = el('button', { class: 'btn primary', type: 'button' }, 'Add to my project');
     const pjMsg = el('div', { class: 'derived', role: 'status' });
-    const row = (id, label, input, unit) =>
-      el('div', { class: 'field' }, el('label', { for: id }, label), el('div', { class: 'input-wrap' + (unit ? ' has-unit' : '') }, input, unit ? el('span', { class: 'unit' }, unit) : null));
-    const projectCard = el(
+    const nextCard = el(
       'div',
       { class: 'card no-print' },
-      el('h2', {}, 'Add to project document'),
-      el('p', { class: 'derived' }, 'Save this design with a name and a quantity. The panel size comes from the inputs. The project page makes a document that you can print or save as PDF.'),
-      el('div', { class: 'field full' }, el('label', { for: 'pj-label' }, 'Panel name'), el('div', { class: 'input-wrap' }, pjLabel)),
-      row('pj-q', 'Quantity', pjQ, 'pcs'),
-      el('div', { class: 'btn-row' }, pjBtn),
-      pjMsg
+      el('h2', {}, 'What do you want to do next?'),
+      el(
+        'div',
+        { class: 'next-step' },
+        el('h3', {}, 'See what it does in a room'),
+        el('p', { class: 'derived' }, 'Find out how many of these panels your room needs.'),
+        roomBtn
+      ),
+      el(
+        'div',
+        { class: 'next-step' },
+        el('h3', {}, 'Build it'),
+        el('p', { class: 'derived' }, 'Get a printable plan with sizes, a shopping list and steps.'),
+        el(
+          'div',
+          { class: 'pj-row' },
+          el('label', { for: 'pj-label' }, 'Name', pjLabel),
+          el('label', { for: 'pj-q', class: 'pj-qty' }, 'How many', pjQ),
+          pjBtn
+        ),
+        pjMsg
+      ),
+      el('div', { class: 'next-step' }, el('h3', {}, 'Share or save the numbers'), el('div', { class: 'btn-row' }, linkBtn, csvBtn), saveMsg)
     );
 
     const viewBox = el('div', { class: 'panel-view' });
-    const viewCard = el('div', { class: 'card' }, el('h2', {}, 'What the panel looks like'), viewBox);
+    const topCard = el('div', { class: 'card top-result' }, el('div', {}, verdictBox, meterBox), viewBox);
     const out = el(
       'div',
       {},
-      viewCard,
-      el(
-        'div',
-        { class: 'card' },
-        el('h2', {}, 'Results'),
-        kpiBox,
-        chartBox,
-        el('div', { class: 'btn-row' }, pinBtn, clearBtn, csvBtn, sendBtn),
-        saveMsg,
-        notesBox
-      ),
-      projectCard,
-      el('div', { class: 'card' }, el('h2', {}, 'Absorption coefficient by band'), bandTabs, bandBox)
+      topCard,
+      el('div', { class: 'card' }, el('h2', {}, 'How much sound it absorbs, by pitch'), chartBox, el('div', { class: 'btn-row' }, pinBtn, clearBtn), kpiBox, notesBox),
+      nextCard,
+      el('details', { class: 'card fold-card' }, el('summary', {}, 'Table: absorption coefficient by band'), bandTabs, bandBox)
     );
     mount.classList.add('calc');
     mount.append(inputs, out);
@@ -140,25 +150,29 @@
     let last = null;
     let lastVisual = null;
 
+    /** Show a problem at the top, and grey the old result so that nobody reads it as the answer. */
+    function problem(text) {
+      last = null;
+      verdictBox.innerHTML = '';
+      verdictBox.append(el('div', { class: 'verdict bad' }, el('h2', {}, 'This design needs a correction'), el('p', {}, text)));
+      out.classList.add('stale');
+      UI.setSummary('Correction needed');
+    }
+
     function compute(v, ok) {
-      if (!ok) {
-        UI.notes(notesBox, [{ level: 'error', text: 'One or more inputs are not correct. Correct the inputs that show in red.' }]);
-        return;
-      }
+      if (!ok) return problem('Look for the red message next to a value on this page, and change that value.');
       const a = AC.air(v.temp);
       let b;
       try {
         b = opts.build(v, a);
       } catch (e) {
-        UI.notes(notesBox, [{ level: 'error', text: e.message }]);
-        return;
+        return problem(e.message);
       }
-      if (b.error) {
-        UI.notes(notesBox, [{ level: 'error', text: b.error }]);
-        return;
-      }
+      if (b.error) return problem(b.error);
+      out.classList.remove('stale');
       const cons = { ...b.construction, localReaction: !!v.local };
-      const inc = { mode: v.incidence, angleDeg: v.angle };
+      // 2° steps for the all-directions average: fast enough for the sliders, within 0.005 (tested).
+      const inc = { mode: v.incidence, angleDeg: v.angle, steps: 45 };
       const alphaAt = (f) => AC.absorption(f, a, cons, inc).alpha;
       const freqs = AC.logFrequencies(50, 10000, 24);
       const curve = freqs.map((f) => [f, alphaAt(f)]);
@@ -181,11 +195,17 @@
         try {
           lastVisual = opts.visual(v, b);
           VIS[lastVisual[0]](viewBox, lastVisual[1]);
-          viewCard.style.display = '';
+          viewBox.hidden = false;
         } catch (e) {
-          viewCard.style.display = 'none';
+          viewBox.hidden = true;
         }
-      } else viewCard.style.display = 'none';
+      } else viewBox.hidden = true;
+
+      // The answer in plain words
+      const words = PLAIN.describeAbsorber(curve);
+      verdictBox.innerHTML = '';
+      verdictBox.append(el('div', { class: 'verdict' }, el('h2', {}, words.title), el('p', {}, words.text)));
+      UI.meters(meterBox, PLAIN.ranges(octave));
       derived.innerHTML = '';
       for (const [label, value] of b.info || []) derived.append(el('div', {}, label + ': ', el('b', {}, value)));
       derived.append(el('div', {}, 'Speed of sound: ', el('b', {}, fmt(a.c, 1) + ' m/s'), ' · Air density: ', el('b', {}, fmt(a.rho, 3) + ' kg/m³')));
@@ -199,6 +219,8 @@
       ];
       if (b.resonance) k.splice(1, 0, { label: b.resonance.label, value: fmtHz(b.resonance.f), sub: b.resonance.sub || 'formula estimate' });
       UI.kpis(kpiBox, k);
+      UI.setSummary(PLAIN.ranges(octave).map((r) => `${r.label} ${Math.round(r.value * 100)} %`).join(' · '));
+      clearBtn.hidden = pinned.length === 0;
 
       // Chart
       const minY = Math.min(0, ...curve.map((p) => p[1]));
@@ -217,9 +239,9 @@
         xFmt: (x, hover) => (hover ? fmtHz(x) : UI.freqTickFmt(x)),
         yTicks: minY < 0 ? [-0.1, 0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 0.2, 0.4, 0.6, 0.8, 1],
         yFmt: (y, hover) => fmt(y, hover ? 2 : 1),
-        xLabel: 'Frequency (Hz)',
-        yLabel: 'Absorption coefficient α',
-        ariaLabel: 'Absorption coefficient against frequency',
+        xLabel: '← bass  ·  Frequency (Hz)  ·  treble →',
+        yLabel: 'Absorption (0 = none, 1 = all)',
+        ariaLabel: 'Absorption coefficient against frequency. ' + words.title + '. ' + words.text,
       });
 
       // Notes
@@ -235,8 +257,9 @@
         if (fHi < 10000) parts.push('above ' + fmtHz(fHi));
         if (parts.length)
           n.push({
-            level: 'warn',
-            text: `The porous model is outside its tested range (0.01 ≤ X ≤ 1.0) ${parts.join(' and ')} for σ = ${L.sigma.toLocaleString('en-GB')} Pa·s/m². Results there are less accurate.`,
+            // Outside 125–4000 Hz this does not change the main result: show it as a background note.
+            level: fLo > 125 || fHi < 4000 ? 'warn' : undefined,
+            text: `Less accurate ${parts.join(' and ')}: there, the formula for the wool is outside its tested range (0.01 ≤ X ≤ 1.0 for a flow resistivity of ${L.sigma.toLocaleString('en-GB')} Pa·s/m²).`,
           });
         break;
       }
@@ -249,10 +272,11 @@
       n.push({
         text:
           'NRC, SAA and αw use the rules of ASTM C423 and ISO 11654. These standards use measured values from a reverberation room. Here the values come from a prediction, so they are only estimates.' +
-          (v.incidence !== 'diffuse' ? ' For the best estimate, set "Incident sound" to "Diffuse".' : ''),
+          (v.incidence !== 'diffuse' ? ' For the best estimate, set "Incident sound" to "All directions" in "More settings".' : ''),
       });
       UI.notes(notesBox, n);
       renderBands();
+      remember(v);
     }
 
     function renderBands() {
@@ -301,14 +325,17 @@
       for (const nb of AC.THIRD_OCTAVE_NOMINAL) rows.push([nb, last.third[nb].toFixed(4)]);
       UI.downloadCsv(opts.file || 'absorption.csv', [], rows);
     });
-    sendBtn.addEventListener('click', () => {
+    roomBtn.addEventListener('click', () => {
       if (!last) return;
+      location.href = 'advisor.html#add=panel';
+    });
+
+    /** The latest valid design is always ready for the room pages ("Use my last panel"). */
+    function remember(v) {
       const oct = {};
       for (const o of [125, 250, 500, 1000, 2000, 4000]) oct[o] = Math.max(0, last.octave[o]);
-      UI.savePanelResult(last.name, oct);
-      saveMsg.innerHTML = '';
-      saveMsg.append('Saved. Open the ', el('a', { href: 'reverberation.html' }, 'reverberation'), ' or ', el('a', { href: 'ratings.html' }, 'ratings'), ' page and click "Load last panel result".');
-    });
+      UI.savePanelResult(last.name, oct, v.pw > 0 && v.ph > 0 ? { w: v.pw, h: v.ph } : undefined);
+    }
 
     const allFields = [...opts.fields, ...COMMON_FIELDS(opts)];
 
@@ -375,7 +402,7 @@
       inputs.insertBefore(edBox, formBox);
       opts.editor(edBox, () => f && f.update());
     }
-    f = UI.form(formBox, allFields, compute, { extraState: opts.extraState });
+    f = UI.form(formBox, allFields, compute, { extraState: opts.extraState, onReset: opts.onReset, examples: opts.examples });
     document.addEventListener('themechange', () => f.update());
     return f;
   }
@@ -384,29 +411,41 @@
   const porousModelField = {
     id: 'model',
     label: 'Porous model',
+    advanced: true,
     type: 'select',
-    value: 'db',
+    value: 'miki',
     options: [
-      { value: 'db', label: 'Delany & Bazley (1970)' },
       { value: 'miki', label: 'Miki (1990)' },
+      { value: 'db', label: 'Delany & Bazley (1970)' },
     ],
   };
+  /*
+   * Quick values for people without a data sheet. They come from the Bies & Hansen
+   * estimate on the flow resistivity page, σ = 3.18e-9 · ρ^1.53 / d², for glass fibres of
+   * 7 µm: 17 kg/m³ → 5 000, 27 kg/m³ → 10 000, 49 kg/m³ → 25 000 (tested in core.test.js).
+   */
+  const WOOL_QUICK = [
+    { label: 'Light', value: 5000 },
+    { label: 'Medium', value: 10000 },
+    { label: 'Dense', value: 25000 },
+  ];
   const sigmaField = (value = 10000) => ({
     id: 'sigma',
-    label: 'Flow resistivity σ',
+    label: 'Wool type (flow resistivity)',
     unit: 'Pa·s/m²',
     value,
     min: 100,
     max: 1000000,
     exclusiveMin: true,
-    help: 'Also called rayl/m. Get this value from the data sheet, or use the flow resistivity page.',
+    quick: WOOL_QUICK,
+    help: 'Not sure? Keep “Medium”. Rough estimates for glass wool: light ≈ 17 kg/m³, medium ≈ 27 kg/m³, dense ≈ 50 kg/m³. If you have the data sheet, type its value.',
   });
 
   const cavityFields = [
-    { group: 'Cavity' },
-    { id: 'depth', label: 'Cavity depth (panel to wall)', unit: 'mm', value: 50, min: 1, max: 2000 },
-    { id: 'ta', label: 'Porous absorber thickness', unit: 'mm', value: 50, min: 0, max: 2000, help: 'Type 0 for an empty cavity.' },
-    { id: 'pos', label: 'Absorber position', type: 'select', value: 'panel', options: [
+    { group: 'Behind the panel' },
+    { id: 'depth', label: 'Cavity depth (panel to wall)', unit: 'mm', value: 50, min: 1, max: 2000, slider: [10, 400, 5] },
+    { id: 'ta', label: 'Wool thickness', unit: 'mm', value: 50, min: 0, max: 2000, slider: [0, 200, 5], help: 'Type 0 for no wool. Without wool, most panels absorb very little.' },
+    { id: 'pos', label: 'Where is the wool?', type: 'select', value: 'panel', options: [
       { value: 'panel', label: 'Against the panel' }, { value: 'wall', label: 'Against the wall' }],
       showIf: (v) => v.ta > 0 && v.ta < v.depth },
     { ...sigmaField(10000), showIf: (v) => v.ta > 0 },
@@ -419,12 +458,12 @@
     const air = { type: 'air', thickness: g };
     const layers = v.pos === 'wall' ? [p, air] : [air, p];
     const parts = [];
-    const pp = { kind: 'porous', label: 'Porous', mm: v.ta };
+    const pp = { kind: 'porous', label: 'Wool', mm: v.ta };
     const ap = { kind: 'air', label: 'Air', mm: v.depth - v.ta };
     if (v.pos === 'wall') { if (ap.mm > 0) parts.push(ap); if (pp.mm > 0) parts.push(pp); }
     else { if (pp.mm > 0) parts.push(pp); if (ap.mm > 0) parts.push(ap); }
     return { layers, parts };
   }
 
-  root.AbsorberPage = { init, porousModelField, sigmaField, cavityFields, cavity };
+  root.AbsorberPage = { init, porousModelField, sigmaField, cavityFields, cavity, WOOL_QUICK };
 })(this);

@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resonance and Cavity Depth</title>
+<title>Tune a panel to a pitch (Resonance and cavity depth) – Acoustic Calculator</title>
 <meta name="description" content="Find the resonance frequency of a perforated, slotted or membrane absorber, or find the cavity depth for a target frequency.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
 </head>
 <body>
 <main>
-  <h1>Resonance and cavity depth</h1>
-  <p class="lead">Use this tool for a quick design. It gives the resonance frequency of a resonant absorber. It can also give the cavity depth that is necessary for a target frequency.</p>
+  <h1>Tune a panel to a pitch <small>Resonance and cavity depth</small></h1>
+  <p class="lead">Choose a pitch and find how deep the panel must be. Or type a design and find the pitch at which it works best.</p>
 
   <div class="calc">
-    <div class="card"><h2>Inputs</h2><div id="form"></div></div>
+    <div class="card"><h2>Your values</h2><div id="form"></div></div>
     <div>
-      <div class="card"><h2>Results</h2><div id="kpis"></div><div id="chart"></div><div id="notes"></div></div>
+      <div class="card"><h2>Result</h2><div id="kpis"></div><div id="chart"></div><div id="notes"></div></div>
     </div>
   </div>
 
@@ -75,13 +77,13 @@ UI.form(document.getElementById('form'), [
   { id: 'w', label: 'Slot width', unit: 'mm', value: 5, min: 0.05, max: 500, showIf: (v) => v.type === 'slot' },
   { id: 'pitch', label: 'Slot pitch (centre to centre)', unit: 'mm', value: 50, min: 0.1, max: 2000, showIf: (v) => v.type === 'slot' },
   { id: 'm', label: 'Surface mass of sheet', unit: 'kg/m²', value: 4.2, min: 0.01, max: 500, showIf: (v) => v.type === 'mem' },
-  { group: 'Target' },
-  { id: 'depth', label: 'Cavity depth', unit: 'mm', value: 50, min: 1, max: 5000, showIf: (v) => v.solve === 'f' },
-  { id: 'f0', label: 'Target frequency', unit: 'Hz', value: 250, min: 10, max: 10000, showIf: (v) => v.solve === 'd' },
+  { group: 'Depth or pitch' },
+  { id: 'depth', label: 'Cavity depth', unit: 'mm', value: 50, min: 1, max: 5000, slider: [10, 400, 5], showIf: (v) => v.solve === 'f' },
+  { id: 'f0', label: 'Target frequency', unit: 'Hz', value: 250, min: 10, max: 10000, slider: [50, 1000, 5], showIf: (v) => v.solve === 'd' },
   { group: 'Air' },
   { id: 'temp', label: 'Air temperature', unit: '°C', value: 20, min: -20, max: 50 },
 ], (v, ok) => {
-  if (!ok) { UI.notes(N, [{ level: 'error', text: 'One or more inputs are not correct. Correct the inputs that show in red.' }]); return; }
+  if (!ok) { UI.notes(N, [{ level: 'error', text: 'Look for the red message next to a value, and change that value.' }]); return; }
   const a = AC.air(v.temp);
   let fOf, dOf, info = [];
   if (v.type === 'perf' || v.type === 'slot') {

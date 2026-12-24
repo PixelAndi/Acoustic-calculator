@@ -129,8 +129,8 @@
           svgEl('circle', { cx: cx + (i * D + off) * mag, cy: cy + j * rowP * mag, r: r * mag, fill: holeFill }, dg);
         }
       svgEl('circle', { cx, cy, r: R, fill: 'none', stroke: 'var(--text)', 'stroke-width': 1.5 }, svg);
-      text(svg, cx, cy + R + 14, `Detail ×${(mag / sc).toFixed(mag / sc < 10 ? 1 : 0)}`, { 'text-anchor': 'middle' });
-      text(svg, cx, cy + R + 27, `Ø${+(2 * r).toFixed(2)} mm @ ${+D.toFixed(2)} mm`, { 'text-anchor': 'middle' });
+      text(svg, cx, cy + R + 17, `Detail ×${(mag / sc).toFixed(mag / sc < 10 ? 1 : 0)}`, { 'text-anchor': 'middle' });
+      text(svg, cx, cy + R + 36, `Ø${+(2 * r).toFixed(2)} @ ${+D.toFixed(1)} mm`, { 'text-anchor': 'middle' });
     }
     if (spec.face === 'slots' && spec.slots) {
       const L = AC.slotLayout({ W: spec.w / 1000, H: spec.h / 1000, pitch: spec.slots.pitch / 1000, w: spec.slots.w / 1000 });
@@ -154,7 +154,7 @@
     text(svg, dimX - 6, y0 + H / 2, fmtMm(spec.h), { 'text-anchor': 'middle', transform: `rotate(-90 ${dimX - 6} ${y0 + H / 2})` });
     if (spec.depth > 0) text(svg, x0 + W + dx, y0 - dy - 5, 'depth ' + fmtMm(spec.depth), { 'text-anchor': 'end' });
     if (spec.title) text(svg, 8, 16, spec.title, { class: 'vis-title' });
-    let needH = Math.max(dimY + 26, hasDetail ? y0 + 2 * 56 + 50 : 0);
+    let needH = Math.max(dimY + 26, hasDetail ? y0 + 2 * 56 + 56 : 0);
     if (note) {
       text(svg, x0, needH + 6, note, { class: 'vis-text vis-note' });
       needH += 16;
@@ -231,7 +231,7 @@
     const rX = dX - 2 * dot * nx;
     const rY = dY - 2 * dot * ny;
     svgEl('line', { x1: mx, y1: my, x2: mx + rX * inLen, y2: my + rY * inLen, stroke: 'var(--series-2)', 'stroke-width': 2, 'stroke-dasharray': '6 4' }, svg);
-    text(svg, mx + 8, my + inLen, 'sound from below');
+    text(svg, mx - 8, my + inLen, 'sound from below', { 'text-anchor': 'end' });
     text(svg, mx + rX * inLen + (rX < 0 ? -6 : 6), my + rY * inLen + 4, phi > 0 ? `reflection, ${(2 * spec.tilt).toFixed(0)}° from vertical` : 'reflection', { 'text-anchor': rX < 0 ? 'end' : 'start' });
     text(svg, 20, VH - 10, `Panel length ${fmtMm(spec.L)}, plan length ${fmtMm(spec.L * Math.cos(phi))}, thickness ${fmtMm(spec.t)}`);
   }

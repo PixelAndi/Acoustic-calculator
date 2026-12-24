@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multilayer Absorber Builder</title>
+<title>Build your own layers (Multilayer and broadband absorber) – Acoustic Calculator</title>
 <meta name="description" content="Build a broadband or multilayer absorber from fabric, porous layers, air gaps, perforated, slotted, microperforated and membrane sheets, and calculate its absorption.">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/core.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plain.js"></script>
+<script src="js/glossary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/references.js"></script>
 <script src="js/refdata.js"></script>
@@ -15,19 +17,19 @@
 </head>
 <body>
 <main>
-  <h1>Multilayer and broadband absorber</h1>
-  <p class="lead">Build your own absorber from layers. Use this page for broadband panels, fabric-covered panels, panels with two porous materials, double microperforated panels and other combinations.</p>
+  <h1>Build your own layers <small>Multilayer and broadband absorber</small></h1>
+  <p class="lead">Stack fabric, wool, air gaps and boards in any order, and see what the whole panel absorbs.</p>
 
   <div id="calc"></div>
 
   <section class="doc">
     <h2>How to use</h2>
     <ol>
-      <li>Select a preset, or start with the default layers.</li>
+      <li>Select an example, or start with the default layers.</li>
       <li>Change the layers. Layer 1 is on the room side. The last layer is next to the wall.</li>
       <li>Click "Add layer" to add a layer. Use the arrows to move a layer. Click "×" to remove a layer.</li>
       <li>Select the back: a rigid wall, or open air (for a panel that hangs free).</li>
-      <li>Read the curve. Click "Keep curve for comparison" to compare two designs.</li>
+      <li>Read the curve. Click "Compare: keep this curve" to compare two designs.</li>
     </ol>
 
     <h2>Description</h2>
@@ -69,7 +71,7 @@ Fabric (limp):  Z = jωm R / (R + jωm);  m = 0 → Z = R</div>
 <script>
 const KINDS = {
   fabric: { label: 'Fabric or scrim', fields: [['R', 'Flow resistance R', 'Pa·s/m', 50, 0, 10000], ['m', 'Surface mass', 'g/m²', 300, 0, 5000]] },
-  porous: { label: 'Porous layer', fields: [['t', 'Thickness', 'mm', 50, 1, 2000], ['sigma', 'Flow resistivity σ', 'Pa·s/m²', 10000, 100, 1000000]], model: true },
+  porous: { label: 'Wool or foam', fields: [['t', 'Thickness', 'mm', 50, 1, 2000], ['sigma', 'Flow resistivity σ', 'Pa·s/m²', 10000, 100, 1000000]], model: true },
   air: { label: 'Air gap', fields: [['t', 'Thickness', 'mm', 50, 1, 5000]] },
   perforated: { label: 'Perforated sheet', fields: [['t', 'Sheet thickness', 'mm', 12, 0.1, 100], ['dh', 'Hole diameter', 'mm', 8, 0.1, 200], ['D', 'Hole spacing', 'mm', 32, 0.2, 1000]] },
   slotted: { label: 'Slotted sheet', fields: [['t', 'Sheet thickness', 'mm', 16, 0.1, 200], ['w', 'Slot width', 'mm', 5, 0.05, 500], ['pitch', 'Slot pitch', 'mm', 50, 0.1, 2000]] },
@@ -77,12 +79,12 @@ const KINDS = {
   membrane: { label: 'Membrane (closed sheet)', fields: [['m', 'Surface mass', 'kg/m²', 4, 0.01, 500]] },
 };
 const PRESETS = {
-  broadband: { label: 'Broadband: fabric + 100 mm wool + 100 mm air', layers: [{ k: 'fabric', R: 50, m: 300 }, { k: 'porous', t: 100, sigma: 10000, model: 'db' }, { k: 'air', t: 100 }] },
-  gradient: { label: 'Two wool densities (light at the front)', layers: [{ k: 'fabric', R: 50, m: 300 }, { k: 'porous', t: 50, sigma: 5000, model: 'db' }, { k: 'porous', t: 50, sigma: 25000, model: 'db' }] },
-  perf: { label: 'Perforated panel + wool + air', layers: [{ k: 'perforated', t: 12, dh: 8, D: 32 }, { k: 'porous', t: 50, sigma: 10000, model: 'db' }, { k: 'air', t: 50 }] },
+  broadband: { label: 'Broadband: fabric + 100 mm wool + 100 mm air', layers: [{ k: 'fabric', R: 50, m: 300 }, { k: 'porous', t: 100, sigma: 10000, model: 'miki' }, { k: 'air', t: 100 }] },
+  gradient: { label: 'Two wool densities (light at the front)', layers: [{ k: 'fabric', R: 50, m: 300 }, { k: 'porous', t: 50, sigma: 5000, model: 'miki' }, { k: 'porous', t: 50, sigma: 25000, model: 'miki' }] },
+  perf: { label: 'Perforated panel + wool + air', layers: [{ k: 'perforated', t: 12, dh: 8, D: 32 }, { k: 'porous', t: 50, sigma: 10000, model: 'miki' }, { k: 'air', t: 50 }] },
   dmpp: { label: 'Double microperforated panel', layers: [{ k: 'mpp', t: 0.5, dh: 0.4, D: 4 }, { k: 'air', t: 30 }, { k: 'mpp', t: 0.5, dh: 0.4, D: 6 }, { k: 'air', t: 50 }] },
-  bass: { label: 'Membrane bass absorber', layers: [{ k: 'membrane', m: 4 }, { k: 'porous', t: 50, sigma: 10000, model: 'db' }, { k: 'air', t: 100 }] },
-  fabricwool: { label: 'Fabric-covered wool, open back', layers: [{ k: 'fabric', R: 50, m: 300 }, { k: 'porous', t: 50, sigma: 10000, model: 'db' }, { k: 'fabric', R: 50, m: 300 }] },
+  bass: { label: 'Membrane bass absorber', layers: [{ k: 'membrane', m: 4 }, { k: 'porous', t: 50, sigma: 10000, model: 'miki' }, { k: 'air', t: 100 }] },
+  fabricwool: { label: 'Fabric-covered wool, open back', layers: [{ k: 'fabric', R: 50, m: 300 }, { k: 'porous', t: 50, sigma: 10000, model: 'miki' }, { k: 'fabric', R: 50, m: 300 }] },
 };
 const st = UI.readUrlState();
 let layers;
@@ -105,11 +107,11 @@ function describe(l) {
 let requestUpdate = () => {};
 function renderEditor(box) {
   box.innerHTML = '';
-  const preset = UI.el('select', { 'aria-label': 'Preset' }, UI.el('option', { value: '' }, 'Select a preset…'), Object.entries(PRESETS).map(([k, p]) => UI.el('option', { value: k }, p.label)));
+  const preset = UI.el('select', { 'aria-label': 'Example' }, UI.el('option', { value: '' }, 'Start from an example…'), Object.entries(PRESETS).map(([k, p]) => UI.el('option', { value: k }, p.label)));
   preset.addEventListener('change', () => {
     if (!preset.value) return;
     layers = JSON.parse(JSON.stringify(PRESETS[preset.value].layers));
-    if (preset.value === 'fabricwool') document.getElementById('f-backing').value = 'free';
+    document.getElementById('f-backing').value = preset.value === 'fabricwool' ? 'free' : 'wall';
     renderEditor(box); requestUpdate();
   });
   box.append(UI.el('fieldset', {}, UI.el('legend', {}, 'Layers (room side first)'), UI.el('div', { class: 'field full' }, preset)));
@@ -119,7 +121,7 @@ function renderEditor(box) {
     kind.addEventListener('change', () => {
       const n = { k: kind.value };
       for (const f of KINDS[kind.value].fields) n[f[0]] = f[3];
-      if (KINDS[kind.value].model) n.model = 'db';
+      if (KINDS[kind.value].model) n.model = 'miki';
       layers[i] = n; renderEditor(box); requestUpdate();
     });
     const btn = (label, title, fn, dis) => UI.el('button', { class: 'btn', type: 'button', title, 'aria-label': title, disabled: dis, onclick: fn }, label);
@@ -135,14 +137,14 @@ function renderEditor(box) {
       card.append(UI.el('div', { class: 'field' }, UI.el('label', {}, label), UI.el('div', { class: 'input-wrap has-unit' }, inp, UI.el('span', { class: 'unit' }, unit))));
     }
     if (KINDS[l.k].model) {
-      const m = UI.el('select', { 'aria-label': `Layer ${i + 1} model` }, UI.el('option', { value: 'db' }, 'Delany & Bazley'), UI.el('option', { value: 'miki' }, 'Miki'));
+      const m = UI.el('select', { 'aria-label': `Layer ${i + 1} model` }, UI.el('option', { value: 'miki' }, 'Miki'), UI.el('option', { value: 'db' }, 'Delany & Bazley'));
       m.value = l.model || 'db';
       m.addEventListener('change', () => { l.model = m.value; requestUpdate(); });
       card.append(UI.el('div', { class: 'field' }, UI.el('label', {}, 'Porous model'), m));
     }
     box.append(card);
   });
-  box.append(UI.el('div', { class: 'btn-row', style: 'margin-bottom:1rem' }, UI.el('button', { class: 'btn', type: 'button', onclick: () => { layers.push({ k: 'porous', t: 50, sigma: 10000, model: 'db' }); renderEditor(box); requestUpdate(); } }, 'Add layer')));
+  box.append(UI.el('div', { class: 'btn-row', style: 'margin-bottom:1rem' }, UI.el('button', { class: 'btn', type: 'button', onclick: () => { layers.push({ k: 'porous', t: 50, sigma: 10000, model: 'miki' }); renderEditor(box); requestUpdate(); } }, 'Add layer')));
 }
 
 AbsorberPage.init(document.getElementById('calc'), {
@@ -150,7 +152,8 @@ AbsorberPage.init(document.getElementById('calc'), {
   name: 'Multilayer',
   file: 'multilayer-absorber.csv',
   cavityOption: true,
-  editor(box, upd) { requestUpdate = upd; renderEditor(box); },
+  editor(box, upd) { box.id = 'layerBox'; requestUpdate = upd; renderEditor(box); },
+  onReset() { layers = JSON.parse(JSON.stringify(PRESETS.broadband.layers)); renderEditor(document.getElementById('layerBox')); },
   extraState: () => ({ L: JSON.stringify(layers) }),
   extraRows: () => layers.map((l, i) => [`Layer ${i + 1}${i === 0 ? ' (room side)' : i === layers.length - 1 ? ' (back)' : ''}`, describe(l)]),
   fields: [
@@ -200,7 +203,7 @@ AbsorberPage.init(document.getElementById('calc'), {
       if (!core.some((l) => l.type !== 'sheet')) return { error: 'With a wall back, add at least one porous layer or air gap.' };
     } else notes.push({ text: 'Open back: the result is for sound from the front only. Sound that goes through the absorber is not counted as absorbed.' });
     const parts = layers.map((l) => {
-      if (l.k === 'porous') return { kind: 'porous', label: 'Porous', mm: l.t };
+      if (l.k === 'porous') return { kind: 'porous', label: 'Wool', mm: l.t };
       if (l.k === 'air') return { kind: 'air', label: 'Air', mm: l.t };
       if (l.k === 'fabric') return { kind: 'membrane', label: 'Fabric', mm: 1 };
       if (l.k === 'membrane') return { kind: 'membrane', label: 'Sheet', mm: 3 };
